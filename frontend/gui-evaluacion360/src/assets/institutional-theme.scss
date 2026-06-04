@@ -1,0 +1,1805 @@
+:root {
+  --primary: #006455;
+  --primary-hover: #004f43;
+  --secondary: #0aa16e;
+  --secondary-hover: #089158;
+
+  // Header institucional
+  --header-gob-bg: #611232;
+  --header-user-bg: #f4f6fc;
+  --header-text-dark: #374957;
+  --header-text-user: #374060;
+
+  --font-family-base: 'Inter', sans-serif;
+  --font-family-noto: 'Noto Sans', sans-serif;
+
+  // Dimensiones de botones
+  --button-height: 48px;
+  --button-min-width: 152px;
+  --button-gap: 6px;
+  --button-padding-x: 16px;
+  --button-padding-y: 12px;
+
+  --radius-base: 8px;
+
+  --text-primary: #1A1A1A;
+  --bg-page: #F5F6F7;
+  --border-default: #DADADA;
+
+  // Filtros/Buscador institucional
+  --filter-bg: #F4F7FC;
+  --filter-input-bg: #FFFFFF;
+  --filter-input-radius: 35px;
+  --filter-text-color: #374957;
+  --filter-option-color: #345960;
+  --filter-checkbox-border: #C3CAD5;
+  --btn-primary-bg: #08865C;
+  --btn-primary-text: #FFFFFF;
+}
+
+// ============================================
+// FILTRO/BUSCADOR INSTITUCIONAL
+// ============================================
+.filtro-institucional {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 8px 16px;
+  gap: 16px;
+  width: 100%;
+  min-height: 56px;
+  background: var(--filter-bg);
+  box-sizing: border-box;
+
+  // Input de búsqueda con estilo pill
+  .filtro-input {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 0 12px;
+    gap: 11px;
+    flex: 1;
+    min-width: 200px;
+    height: 36px;
+    background: var(--filter-input-bg);
+    border-radius: var(--filter-input-radius);
+    border: none;
+
+    input {
+      border: none;
+      outline: none;
+      background: transparent;
+      flex: 1;
+      font-family: var(--font-family-noto);
+      font-size: 14px;
+      line-height: 120%;
+      color: var(--filter-text-color);
+
+      &::placeholder {
+        color: var(--filter-text-color);
+        opacity: 0.6;
+      }
+    }
+
+    .filtro-icon {
+      width: 24px;
+      height: 24px;
+      color: var(--filter-text-color);
+      cursor: pointer;
+    }
+  }
+
+  // Botón primario (Buscar)
+  .btn-filtro-primary {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 8px 20px;
+    gap: 8px;
+    min-width: 103px;
+    height: 40px;
+    background: var(--btn-primary-bg);
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    transition: background 0.2s ease;
+
+    span {
+      font-family: var(--font-family-noto);
+      font-weight: 400;
+      font-size: 14px;
+      line-height: 120%;
+      color: var(--btn-primary-text);
+    }
+
+    &:hover {
+      background: darken(#08865C, 8%);
+    }
+  }
+
+  // Opciones/Checkboxes a la derecha
+  .filtro-opciones {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+
+    .filtro-checkbox {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+
+      input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        background: #FFFFFF;
+        border: 1px solid var(--filter-checkbox-border);
+        border-radius: 4px;
+        cursor: pointer;
+      }
+
+      label {
+        font-family: var(--font-family-noto);
+        font-weight: 400;
+        font-size: 14px;
+        line-height: 120%;
+        color: var(--filter-option-color);
+        cursor: pointer;
+      }
+    }
+  }
+
+  // Tags de filtros seleccionados
+  .filtro-tag {
+    display: flex;
+    align-items: center;
+    padding: 0 7px;
+    gap: 8px;
+    height: 24px;
+
+    .filtro-tag-text {
+      font-family: var(--font-family-noto);
+      font-weight: 400;
+      font-size: 14px;
+      line-height: 120%;
+      color: var(--filter-text-color);
+    }
+
+    .filtro-tag-close {
+      width: 24px;
+      height: 24px;
+      cursor: pointer;
+      color: var(--filter-text-color);
+    }
+  }
+}
+
+// Override para PrimeNG inputs dentro del filtro
+.filtro-institucional {
+  .p-inputtext {
+    border: none;
+    border-radius: var(--filter-input-radius);
+    background: var(--filter-input-bg);
+    height: 36px;
+    font-family: var(--font-family-noto);
+    font-size: 14px;
+    color: var(--filter-text-color);
+
+    &:focus {
+      box-shadow: none;
+      border: none;
+    }
+  }
+
+  .p-button {
+    background: var(--btn-primary-bg);
+    border: none;
+    border-radius: 8px;
+    height: 40px;
+    min-width: 103px;
+
+    &:hover {
+      background: darken(#08865C, 8%);
+    }
+  }
+}
+
+// ============================================
+// TEXT FIELD INSTITUCIONAL (Figma exacto)
+// ============================================
+:root {
+  // Text Field colors (valores exactos de Figma)
+  --tf-label-color: #404041;
+  --tf-input-bg: #F5F6F7;
+  --tf-input-border: #F5F6F7;
+  --tf-input-border-focus: #0aa16e;
+  --tf-input-text: #374957;
+  --tf-placeholder: rgba(142, 144, 164, 0.5);
+  --tf-helper-text: #7D8FB3;
+  --tf-disabled-bg: #F5F6F7;
+  --tf-disabled-text: #8E90A4;
+  --tf-error-border: #DC3545;
+  --tf-error-text: #DC3545;
+  --tf-icon-color: #ADB8CC;
+  --tf-checkbox-border: #C3CAD5;
+  --tf-option-text: #345960;
+  --tf-option-hover-bg: #ECEFF4;
+}
+
+// Contenedor del campo de texto
+.text-field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0;
+  gap: 8px;
+  width: 100%;
+
+  // Labels row (label + optional/required indicators) - h-[20px]
+  .text-field-labels {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0;
+    gap: 16px;
+    width: 100%;
+    height: 20px;
+  }
+
+  // Label principal - font-size: 14px, font-weight: 500, color: #404041
+  .text-field-label {
+    font-family: 'Inter', var(--font-family-base);
+    font-weight: 500;
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: 0;
+    color: var(--tf-label-color);
+    flex-grow: 1;
+  }
+
+  // Indicador "Obligatorio" - font-size: 12px, font-weight: 500, color: #7d8fb3
+  .text-field-indicator {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    padding: 0;
+    height: 16px;
+
+    .indicator-text {
+      font-family: 'Inter', var(--font-family-base);
+      font-weight: 500;
+      font-size: 12px;
+      line-height: 16px;
+      letter-spacing: 0;
+      color: var(--tf-helper-text);
+      white-space: nowrap;
+    }
+  }
+
+  // Input container - h-[52px] bg-[#f5f6f7] border-2 rounded-[8px] px-4 py-3
+  .text-field-input {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 12px 16px;
+    gap: 8px;
+    width: 100%;
+    height: 52px;
+    min-height: 52px;
+    background: var(--tf-input-bg);
+    border: 2px solid var(--tf-input-border);
+    border-radius: 8px;
+    transition: border-color 0.2s ease;
+    overflow: hidden;
+
+    input {
+      flex-grow: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: 'Inter', var(--font-family-base);
+      font-weight: 400;
+      font-size: 16px;
+      line-height: normal;
+      letter-spacing: 0;
+      color: var(--tf-input-text);
+
+      &::placeholder {
+        color: var(--tf-placeholder);
+      }
+    }
+
+    // Iconos dentro del input
+    .text-field-icon {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 24px;
+      height: 24px;
+
+      i, .pi {
+        font-size: 16px;
+        color: var(--tf-icon-color);
+      }
+    }
+
+    .icon-check {
+      width: 16px;
+      height: 16px;
+      border: 1.6px solid var(--tf-icon-color);
+    }
+
+    .icon-chevron {
+      width: 12px;
+      height: 6px;
+      border: 1.6px solid var(--tf-icon-color);
+    }
+  }
+
+  // Helper text row
+  .text-field-helper {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    padding: 0;
+    gap: 4px;
+    width: 100%;
+
+    .helper-text {
+      font-family: 'Inter', var(--font-family-base);
+      font-weight: 500;
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--tf-helper-text);
+      flex-grow: 1;
+    }
+
+    .helper-required {
+      font-family: 'Inter', var(--font-family-base);
+      font-weight: 500;
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--tf-helper-text);
+    }
+  }
+
+  // Estados
+  // Estado: Focus
+  &.text-field-focus .text-field-input,
+  .text-field-input:focus-within {
+    border-color: var(--tf-input-border-focus);
+  }
+
+  // Estado: Filled
+  &.text-field-filled .text-field-input input {
+    color: var(--tf-input-text);
+  }
+
+  // Estado: Disabled
+  &.text-field-disabled {
+    .text-field-input {
+      background: var(--tf-disabled-bg);
+      border-color: var(--tf-disabled-bg);
+      cursor: not-allowed;
+
+      input {
+        color: var(--tf-disabled-text);
+        cursor: not-allowed;
+
+        &::placeholder {
+          color: var(--tf-disabled-text);
+        }
+      }
+    }
+  }
+
+  // Estado: Error
+  &.text-field-error {
+    .text-field-input {
+      border-color: var(--tf-error-border);
+
+      .text-field-icon i,
+      .text-field-icon .pi {
+        color: var(--tf-error-border);
+      }
+    }
+
+    .text-field-helper .helper-text,
+    .text-field-helper .helper-required {
+      color: var(--tf-error-text);
+    }
+  }
+}
+
+// ============================================
+// DROPDOWN HOVER OPTIONS
+// ============================================
+.dropdown-option {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 0 10px;
+  gap: 10px;
+  width: 100%;
+  height: 40px;
+  background: #FFFFFF;
+  cursor: pointer;
+  transition: background 0.15s ease;
+
+  .option-checkbox {
+    box-sizing: border-box;
+    width: 16px;
+    height: 16px;
+    background: #FFFFFF;
+    border: 1px solid var(--tf-checkbox-border);
+    border-radius: 4px;
+  }
+
+  .option-text {
+    font-family: var(--font-family-noto);
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 120%;
+    color: var(--tf-option-text);
+  }
+
+  &:hover {
+    background: var(--tf-option-hover-bg);
+  }
+
+  &.selected {
+    .option-checkbox {
+      background: var(--secondary);
+      border-color: var(--secondary);
+    }
+  }
+}
+
+// ============================================
+// OVERRIDE PRIMENG INPUTS CON ESTILO INSTITUCIONAL (Figma exacto)
+// ============================================
+.input-institucional {
+  &.p-inputtext,
+  .p-inputtext {
+    box-sizing: border-box;
+    padding: 12px 16px;
+    height: 52px;
+    min-height: 52px;
+    background: var(--tf-input-bg);
+    border: none;
+    border-radius: 8px;
+    font-family: 'Inter', var(--font-family-base);
+    font-weight: 400;
+    font-size: 16px;
+    line-height: normal;
+    letter-spacing: 0;
+    color: var(--tf-input-text);
+    transition: border-color 0.2s ease;
+    overflow: hidden;
+
+    &::placeholder {
+      color: var(--tf-placeholder);
+    }
+
+    &:enabled:hover {
+      border-color: transparent;
+    }
+
+    &:enabled:focus {
+      border-color: transparent;
+      box-shadow: none;
+    }
+
+    &:disabled {
+      background: var(--tf-disabled-bg);
+      border-color: transparent;
+      color: var(--tf-disabled-text);
+    }
+  }
+
+  &.ng-invalid.ng-touched,
+  &.p-invalid {
+    .p-inputtext,
+    &.p-inputtext {
+      border-color: transparent;
+    }
+  }
+}
+
+// Dropdown institucional (Figma exacto)
+.dropdown-institucional,
+.p-dropdown.dropdown-institucional,
+.p-dropdown {
+  box-sizing: border-box !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  background: #ffffff !important;
+  border: 2px solid #f5f6f7 !important;
+  border-radius: 8px !important;
+  width: 100% !important;
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  overflow: hidden !important;
+
+  .p-dropdown-label {
+    padding: 8px 0 8px 12px !important;
+    font-family: 'Inter', var(--font-family-base) !important;
+    font-weight: 400 !important;
+    font-size: 16px !important;
+    line-height: 28px !important;
+    letter-spacing: 0 !important;
+    color: #0a0a0a !important;
+    margin: 0 !important;
+    flex: 1 !important;
+    text-align: left !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+
+    &.p-placeholder {
+      color: rgba(10, 10, 10, 0.5) !important;
+    }
+  }
+
+  .p-dropdown-trigger {
+    width: 36px !important;
+    height: 100% !important;
+    color: #0a0a0a !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+    background: transparent !important;
+    
+    .p-dropdown-trigger-icon {
+      font-size: 14px !important;
+    }
+  }
+
+  &:not(.p-disabled):hover {
+    border-color: #e5e7eb !important;
+  }
+
+  &:not(.p-disabled).p-focus {
+    border-color: #0aa16e !important;
+    box-shadow: none !important;
+  }
+}
+
+// Panel de opciones del dropdown institucional (global)
+.p-dropdown-panel {
+  border-radius: 8px !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12) !important;
+  margin-top: 4px !important;
+  border: 1px solid #e5e7eb !important;
+  background-color: #ffffff !important;
+  background: #ffffff !important;
+  max-height: 280px !important;
+  z-index: 1100 !important;
+
+  // Filtro/buscador dentro del panel
+  .p-dropdown-header {
+    padding: 12px 16px !important;
+    border-bottom: 1px solid #e5e7eb !important;
+    background-color: #ffffff !important;
+
+    .p-dropdown-filter-container {
+      position: relative !important;
+      display: flex !important;
+      align-items: center !important;
+      width: 100% !important;
+
+      .p-dropdown-filter {
+        width: 100% !important;
+        padding: 8px 36px 8px 12px !important;
+        border: 1px solid #e5e7eb !important;
+        border-radius: 6px !important;
+        font-family: 'Inter', sans-serif !important;
+        font-size: 14px !important;
+        background: #ffffff !important;
+
+        &:focus {
+          border-color: var(--tf-input-border-focus) !important;
+          box-shadow: none !important;
+          outline: none !important;
+        }
+      }
+
+      .p-dropdown-filter-icon {
+        position: absolute !important;
+        right: 12px !important;
+        top: 50% !important;
+        transform: translateY(-50%) !important;
+        color: #ADB8CC !important;
+        pointer-events: none !important;
+      }
+    }
+  }
+
+  // Contenedor de items
+  .p-dropdown-items-wrapper {
+    max-height: 220px !important;
+    background-color: #ffffff !important;
+  }
+
+  // Items de la lista
+  .p-dropdown-items {
+    padding: 8px 0 !important;
+    background-color: #ffffff !important;
+
+    .p-dropdown-item {
+      padding: 12px 16px !important;
+      font-family: 'Inter', sans-serif !important;
+      font-size: 14px !important;
+      color: #374957 !important;
+      margin: 0 !important;
+      border-radius: 0 !important;
+      background-color: #ffffff !important;
+
+      &:hover {
+        background-color: #f5f6f7 !important;
+      }
+
+      &.p-highlight {
+        background-color: rgba(10, 161, 110, 0.1) !important;
+        color: var(--secondary) !important;
+      }
+
+      &.p-focus {
+        background-color: #f5f6f7 !important;
+      }
+    }
+
+    .p-dropdown-empty-message {
+      padding: 12px 16px !important;
+      font-family: 'Inter', sans-serif !important;
+      font-size: 14px !important;
+      color: #94a3b8 !important;
+      background-color: #ffffff !important;
+    }
+  }
+}
+
+// Contenedor para dropdown con label (Figma exacto)
+.dropdown-field,
+.selector-field {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  flex-wrap: nowrap;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+
+  .dropdown-label,
+  .selector-label {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: 0;
+    box-sizing: content-box;
+    height: 20px;
+    width: 100%;
+    font-family: 'Inter', var(--font-family-base);
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: 0;
+    color: #404041;
+    text-align: left;
+  }
+
+  .p-dropdown {
+    width: 100%;
+    height: 44px;
+    flex-shrink: 0;
+  }
+}
+
+// Label standalone para dropdown institucional
+.dropdown-label,
+.selector-label {
+  font-family: 'Inter', var(--font-family-base);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0;
+  color: #404041;
+  text-align: left;
+}
+
+// ============================================
+// TABLA INSTITUCIONAL (Diseño Figma - Tailwind exacto)
+// ============================================
+:root {
+  // Table colors (valores exactos de Tailwind)
+  --table-bg: #FFFFFF;
+  --table-border: #DDDDDD;
+  --table-header-bg: #F4F7FC;
+  --table-header-text: #404041;
+  --table-cell-text: #374957;
+  --table-cell-text-secondary: #404041;
+  --table-row-border: #DDDDDD;
+  --table-shadow: 0px 4px 6px -1px rgba(0, 0, 0, 0.1), 0px 2px 4px -2px rgba(0, 0, 0, 0.1);
+  --table-link-color: #3361FF;
+  
+  // Status badge colors (valores exactos de Tailwind)
+  --status-confirmed-bg: #BEF4EE;
+  --status-confirmed-text: #006455;
+  --status-pending-bg: #FFCBAB;
+  --status-pending-text: #863300;
+  --status-scheduled-bg: #DBE8FF;
+  --status-scheduled-text: #5F8CDB;
+}
+
+// Contenedor de sección de tabla con título y subtítulo
+.tabla-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin-bottom: 24px;
+
+  .tabla-section-title {
+    font-family: var(--font-family-base);
+    font-weight: 500;
+    font-size: 24px;
+    line-height: 32px;
+    color: var(--table-cell-text);
+    margin: 0;
+  }
+
+  .tabla-section-subtitle {
+    font-family: var(--font-family-base);
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 24px;
+    color: #7781A5;
+    margin: 0 0 16px 0;
+  }
+}
+
+// Contenedor de tabla (Tailwind exacto)
+// w-[1336px] h-[340px] bg-white rounded-[10px] border border-solid border-[#dddddd]
+.tabla-container {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 1px;
+  width: 100%;
+  background: var(--table-bg);
+  border: 1px solid var(--table-border);
+  border-radius: 10px;
+  overflow: hidden;
+
+  // Header - h-[59px] bg-[#f4f7fc]
+  .tabla-header {
+    position: relative;
+    width: 100%;
+    height: 59px;
+    background: var(--table-header-bg);
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+
+    .tabla-header-title {
+      font-family: 'Inter', var(--font-family-base);
+      font-weight: 500;
+      font-size: 18px;
+      line-height: 27px;
+      color: var(--table-cell-text);
+      margin: 0;
+      white-space: nowrap;
+    }
+  }
+}
+
+// Override PrimeNG DataTable con estilo institucional (Tailwind exacto)
+.tabla-institucional,
+.p-datatable.tabla-institucional {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--table-border);
+  box-shadow: var(--table-shadow);
+  background: var(--table-bg);
+
+  .p-datatable-wrapper {
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  // Caption/Título de tabla - h-[59px] bg-[#f4f7fc]
+  .p-datatable-header {
+    background: var(--table-header-bg);
+    border: none;
+    height: 59px;
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    font-family: 'Inter', var(--font-family-base);
+    font-weight: 500;
+    font-size: 18px;
+    line-height: 27px;
+    color: var(--table-cell-text);
+  }
+
+  // Header de columnas - h-[52px] bg-[#f4f7fc] px-6 py-4
+  .p-datatable-thead > tr > th {
+    background: var(--table-header-bg);
+    color: var(--table-header-text);
+    font-family: 'Inter', var(--font-family-base);
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 20px;
+    height: 52px;
+    padding: 16px 24px;
+    border: none;
+    border-bottom: none;
+
+    // Quitar estilos de sorting
+    .p-sortable-column-icon {
+      color: var(--table-header-text);
+      margin-left: 8px;
+    }
+
+    &.p-sortable-column:hover {
+      background: var(--table-header-bg);
+    }
+  }
+
+  // Celdas de tabla - h-[56.5px] ml-6 mt-3.5
+  .p-datatable-tbody > tr {
+    background: var(--table-bg);
+
+    > td {
+      font-family: 'Inter', var(--font-family-base);
+      font-weight: 400;
+      font-size: 0.85rem;
+      line-height: 1.4;
+      color: var(--table-cell-text);
+      height: 56px;
+      padding: 14px 24px;
+      border: none;
+      border-bottom: 1px solid var(--table-row-border);
+      vertical-align: middle;
+    }
+
+    &:last-child > td {
+      border-bottom: none;
+    }
+
+    // Hover en filas
+    &:hover {
+      background: rgba(244, 247, 252, 0.5) !important;
+    }
+
+    // Quitar striped
+    &:nth-child(even) {
+      background: var(--table-bg);
+    }
+  }
+
+  // Empty message
+  .p-datatable-emptymessage > td {
+    padding: 24px !important;
+    text-align: center;
+    color: #7781A5;
+  }
+
+  // Paginador
+  .p-paginator {
+    background: var(--table-bg);
+    border: none;
+    border-top: 1px solid var(--table-border);
+    padding: 12px 24px;
+    justify-content: flex-end;
+
+    .p-paginator-element {
+      min-width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      margin: 0 2px;
+    }
+
+    .p-paginator-pages .p-paginator-page {
+      border-radius: 6px;
+      min-width: 32px;
+      height: 32px;
+      font-family: 'Inter', var(--font-family-base);
+      font-size: 14px;
+
+      &.p-highlight {
+        background: var(--secondary);
+        color: white;
+        border-color: var(--secondary);
+      }
+    }
+
+    .p-paginator-current {
+      font-family: 'Inter', var(--font-family-base);
+      font-size: 14px;
+      color: #7781A5;
+    }
+  }
+}
+
+// Badges de estado para tablas (pill style como Figma)
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  font-family: var(--font-family-base);
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+
+  &.status-confirmed,
+  &.status-success {
+    background: var(--status-confirmed-bg);
+    color: var(--status-confirmed-text);
+  }
+
+  &.status-pending,
+  &.status-warning {
+    background: var(--status-pending-bg);
+    color: var(--status-pending-text);
+  }
+
+  &.status-scheduled,
+  &.status-info {
+    background: var(--status-scheduled-bg);
+    color: var(--status-scheduled-text);
+  }
+
+  &.status-error,
+  &.status-danger {
+    background: #FFE0E0;
+    color: #C53030;
+  }
+}
+
+// Override p-tag de PrimeNG para usar estilos institucionales
+.tabla-institucional .p-tag,
+.p-tag.tag-institucional {
+  border-radius: 9999px;
+  padding: 4px 12px;
+  font-family: var(--font-family-base);
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 16px;
+
+  &.p-tag-success {
+    background: var(--status-confirmed-bg) !important;
+    color: var(--status-confirmed-text) !important;
+  }
+
+  &.p-tag-warning {
+    background: var(--status-pending-bg) !important;
+    color: var(--status-pending-text) !important;
+  }
+
+  &.p-tag-info {
+    background: var(--status-scheduled-bg) !important;
+    color: var(--status-scheduled-text) !important;
+  }
+
+  &.p-tag-danger {
+    background: #FFE0E0 !important;
+    color: #C53030 !important;
+  }
+}
+
+// Link de acción en tabla (azul como Figma)
+.tabla-action-link {
+  font-family: var(--font-family-base);
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--table-link-color);
+  text-decoration: none;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+// Variante compacta (para tablas pequeñas)
+.tabla-institucional.tabla-compacta {
+  .p-datatable-thead > tr > th {
+    height: 44px;
+    padding: 12px 16px;
+    font-size: 13px;
+  }
+
+  .p-datatable-tbody > tr > td {
+    height: 48px;
+    padding: 12px 16px;
+    font-size: 14px;
+  }
+}
+
+// ============================================
+// MODAL INSTITUCIONAL (PrimeNG p-dialog)
+// ============================================
+:root {
+  --modal-header-bar: #0f9b9b;
+  --modal-header-bg: #fafbfe;
+  --modal-title-color: #353c57;
+  --modal-body-text: #44474c;
+  --modal-close-icon: #7D7E7F;
+  --modal-btn-negative: #e9080c;
+  --modal-btn-secondary: #08865c;
+  --modal-btn-primary: #08865c;
+  --modal-btn-primary-hover: #097050;
+  --modal-icon-bg: #D2F0E3;
+  --modal-icon-color: #5BACB5;
+}
+
+// Estilos globales para p-dialog
+.p-dialog {
+  border-radius: 8px !important;
+  overflow: visible !important;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25) !important;
+  border: none !important;
+
+  // Header del modal con barra de color integrada
+  .p-dialog-header {
+    background-color: var(--modal-header-bg) !important;
+    padding: 12px 16px !important;
+    border-bottom: 1px solid #e5e7eb !important;
+    border-radius: 8px 8px 0 0 !important;
+    position: relative !important;
+
+    // Barra superior de color
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background-color: var(--modal-header-bar);
+      border-radius: 8px 8px 0 0;
+    }
+
+    .p-dialog-title {
+      font-family: 'Inter', sans-serif !important;
+      font-size: 16px !important;
+      font-weight: 600 !important;
+      color: var(--modal-title-color) !important;
+      padding-top: 4px !important;
+    }
+
+    .p-dialog-header-icons {
+      .p-dialog-header-icon {
+        width: 32px !important;
+        height: 32px !important;
+        border-radius: 50% !important;
+        color: var(--modal-close-icon) !important;
+        background: transparent !important;
+        
+        &:hover {
+          background-color: #e5e7eb !important;
+          color: var(--modal-close-icon) !important;
+        }
+
+        &:focus {
+          box-shadow: none !important;
+        }
+      }
+    }
+  }
+
+  // Contenido del modal
+  .p-dialog-content {
+    background-color: #ffffff !important;
+    padding: 24px 16px !important;
+    color: var(--modal-body-text) !important;
+    font-family: 'Inter', sans-serif !important;
+    font-size: 14px !important;
+    text-align: center;
+    border-radius: 0 !important;
+  }
+
+  // Footer del modal
+  .p-dialog-footer {
+    background-color: #ffffff !important;
+    padding: 16px !important;
+    border-top: none !important;
+    display: flex !important;
+    justify-content: center !important;
+    gap: 12px !important;
+    border-radius: 0 0 8px 8px !important;
+
+    button {
+      min-height: 40px !important;
+      padding: 8px 20px !important;
+      border-radius: 8px !important;
+      font-family: 'Inter', sans-serif !important;
+      font-size: 14px !important;
+      font-weight: 500 !important;
+      transition: all 0.2s ease !important;
+    }
+  }
+}
+
+// ============================================
+// BOTONES INSTITUCIONALES
+// ============================================
+:root {
+  --btn-primary-bg: #0aa16e;
+  --btn-primary-hover: #099159;
+  --btn-primary-active: #087d4d;
+  --btn-secondary-border: #0aa16e;
+  --btn-negative-border: #e9080c;
+}
+
+// Estilos globales para todos los botones PrimeNG
+.p-button {
+  background-color: var(--btn-primary-bg) !important;
+  border: none !important;
+  border-radius: 8px !important;
+  box-shadow: 0px 1px 3px 0px rgba(0, 0, 0, 0.1), 
+              0px 1px 2px 0px rgba(0, 0, 0, 0.1) !important;
+  height: 40px !important;
+  padding: 0 20px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  cursor: pointer !important;
+  transition: background-color 0.2s ease !important;
+  font-family: 'Inter', sans-serif !important;
+  font-weight: 500 !important;
+  font-size: 14px !important;
+  line-height: 24px !important;
+  color: white !important;
+
+  &:hover {
+    background-color: var(--btn-primary-hover) !important;
+  }
+
+  &:active {
+    background-color: var(--btn-primary-active) !important;
+  }
+
+  &:focus {
+    box-shadow: 0 0 0 2px rgba(10, 161, 110, 0.3) !important;
+  }
+
+  .p-button-icon {
+    font-size: 16px !important;
+  }
+
+  .p-button-label {
+    font-weight: 500 !important;
+  }
+
+  // Botón outlined (secundario)
+  &.p-button-outlined {
+    background-color: #ffffff !important;
+    border: 1px solid var(--btn-secondary-border) !important;
+    color: var(--btn-secondary-border) !important;
+
+    &:hover {
+      background-color: #f0fdf4 !important;
+      border-color: var(--btn-secondary-border) !important;
+      color: var(--btn-secondary-border) !important;
+    }
+
+    &:active {
+      background-color: #dcfce7 !important;
+    }
+
+    .p-button-icon {
+      color: var(--btn-secondary-border) !important;
+    }
+  }
+
+  // Botón texto
+  &.p-button-text {
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: var(--btn-secondary-border) !important;
+
+    &:hover {
+      background-color: #f0fdf4 !important;
+    }
+
+    .p-button-icon {
+      color: var(--btn-secondary-border) !important;
+    }
+  }
+
+  // Botón pequeño
+  &.p-button-sm {
+    height: 36px !important;
+    padding: 0 16px !important;
+    font-size: 13px !important;
+
+    .p-button-icon {
+      font-size: 14px !important;
+    }
+  }
+
+  // Botón danger (rojo)
+  &.p-button-danger {
+    background-color: var(--btn-negative-border) !important;
+    border-color: var(--btn-negative-border) !important;
+
+    &:hover {
+      background-color: #c81010 !important;
+    }
+
+    &.p-button-outlined {
+      background-color: #ffffff !important;
+      border: 1px solid var(--btn-negative-border) !important;
+      color: var(--btn-negative-border) !important;
+
+      &:hover {
+        background-color: #fef2f2 !important;
+      }
+
+      .p-button-icon {
+        color: var(--btn-negative-border) !important;
+      }
+    }
+  }
+
+  // Botón secondary (gris)
+  &.p-button-secondary {
+    background-color: #6b7280 !important;
+
+    &:hover {
+      background-color: #4b5563 !important;
+    }
+
+    &.p-button-outlined {
+      background-color: #ffffff !important;
+      border: 1px solid #6b7280 !important;
+      color: #6b7280 !important;
+
+      &:hover {
+        background-color: #f3f4f6 !important;
+      }
+    }
+  }
+
+  // Botón de solo ícono (sin label)
+  &.p-button-icon-only {
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    width: 36px !important;
+    height: 36px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+
+    .p-button-icon {
+      font-size: 18px !important;
+      color: var(--btn-secondary-border) !important;
+    }
+
+    &:hover {
+      background-color: #f0fdf4 !important;
+    }
+
+    // Ícono danger (eliminar)
+    &.p-button-danger {
+      background-color: transparent !important;
+      
+      .p-button-icon {
+        color: var(--btn-negative-border) !important;
+      }
+
+      &:hover {
+        background-color: #fef2f2 !important;
+      }
+    }
+
+    // Ícono secondary
+    &.p-button-secondary {
+      background-color: transparent !important;
+      
+      .p-button-icon {
+        color: #6b7280 !important;
+      }
+
+      &:hover {
+        background-color: #f3f4f6 !important;
+      }
+    }
+
+    // Ícono success
+    &.p-button-success {
+      background-color: transparent !important;
+      
+      .p-button-icon {
+        color: var(--btn-secondary-border) !important;
+      }
+
+      &:hover {
+        background-color: #f0fdf4 !important;
+      }
+    }
+  }
+
+  // Botón rounded icon-only
+  &.p-button-rounded.p-button-icon-only {
+    border-radius: 50% !important;
+  }
+}
+
+// Botón primario institucional (verde sólido)
+.btn-institucional,
+.p-button.btn-institucional {
+  background-color: var(--btn-primary-bg) !important;
+  border: none !important;
+  border-radius: 8px !important;
+  box-shadow: 0px 1px 3px 0px rgba(0, 0, 0, 0.1), 
+              0px 1px 2px 0px rgba(0, 0, 0, 0.1) !important;
+  height: 48px !important;
+  padding: 0 24px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  cursor: pointer !important;
+  transition: background-color 0.2s ease !important;
+  font-family: 'Inter', sans-serif !important;
+  font-weight: 500 !important;
+  font-size: 16px !important;
+  line-height: 24px !important;
+  color: white !important;
+
+  &:hover {
+    background-color: var(--btn-primary-hover) !important;
+  }
+
+  &:active {
+    background-color: var(--btn-primary-active) !important;
+  }
+
+  &:focus {
+    box-shadow: 0 0 0 2px rgba(10, 161, 110, 0.3) !important;
+  }
+
+  .p-button-icon {
+    font-size: 20px !important;
+  }
+}
+
+// Botón secundario institucional (outline verde)
+.btn-institucional-secondary,
+.p-button.btn-institucional-secondary {
+  background-color: #ffffff !important;
+  border: 1px solid var(--btn-secondary-border) !important;
+  border-radius: 8px !important;
+  box-shadow: 0px 1px 3px 0px rgba(0, 0, 0, 0.1), 
+              0px 1px 2px 0px rgba(0, 0, 0, 0.1) !important;
+  height: 48px !important;
+  padding: 0 24px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+  font-family: 'Inter', sans-serif !important;
+  font-weight: 500 !important;
+  font-size: 16px !important;
+  line-height: 24px !important;
+  color: var(--btn-secondary-border) !important;
+
+  &:hover {
+    background-color: #f0fdf4 !important;
+  }
+
+  &:active {
+    background-color: #dcfce7 !important;
+  }
+
+  &:focus {
+    box-shadow: 0 0 0 2px rgba(10, 161, 110, 0.3) !important;
+  }
+
+  .p-button-icon {
+    font-size: 20px !important;
+    color: var(--btn-secondary-border) !important;
+  }
+}
+
+// Botón negativo institucional (outline rojo)
+.btn-institucional-negative,
+.p-button.btn-institucional-negative {
+  background-color: #ffffff !important;
+  border: 1px solid var(--btn-negative-border) !important;
+  border-radius: 8px !important;
+  box-shadow: 0px 1px 3px 0px rgba(0, 0, 0, 0.1), 
+              0px 1px 2px 0px rgba(0, 0, 0, 0.1) !important;
+  height: 48px !important;
+  padding: 0 24px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+  font-family: 'Inter', sans-serif !important;
+  font-weight: 500 !important;
+  font-size: 16px !important;
+  line-height: 24px !important;
+  color: var(--btn-negative-border) !important;
+
+  &:hover {
+    background-color: #fef2f2 !important;
+  }
+
+  &:active {
+    background-color: #fee2e2 !important;
+  }
+
+  &:focus {
+    box-shadow: 0 0 0 2px rgba(233, 8, 12, 0.2) !important;
+  }
+
+  .p-button-icon {
+    font-size: 20px !important;
+    color: var(--btn-negative-border) !important;
+  }
+}
+
+// Variante pequeña de botones (para modales)
+.btn-institucional-sm,
+.p-button.btn-institucional-sm {
+  height: 40px !important;
+  padding: 0 20px !important;
+  font-size: 14px !important;
+}
+
+// Clases legacy para modales (compatibilidad)
+.modal-btn-primary {
+  @extend .btn-institucional;
+  height: 40px !important;
+  padding: 0 20px !important;
+  font-size: 14px !important;
+}
+
+.modal-btn-secondary {
+  @extend .btn-institucional-secondary;
+  height: 40px !important;
+  padding: 0 20px !important;
+  font-size: 14px !important;
+}
+
+.modal-btn-negative {
+  @extend .btn-institucional-negative;
+  height: 40px !important;
+  padding: 0 20px !important;
+  font-size: 14px !important;
+}
+
+// Icono de usuario para modales (opcional)
+.modal-user-icon {
+  width: 49px;
+  height: 49px;
+  border-radius: 32px;
+  background-color: var(--modal-icon-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+
+  i {
+    font-size: 24px;
+    color: var(--modal-icon-color);
+  }
+}
+
+// Overlay del modal
+.p-dialog-mask {
+  background-color: rgba(0, 0, 0, 0.5) !important;
+}
+
+// ============================================
+// TABS INSTITUCIONALES
+// ============================================
+:root {
+  --tab-title-color: #101828;
+  --tab-active-color: #0aa16e;
+  --tab-inactive-color: #6B7280;
+  --tab-border-color: #E5E7EB;
+}
+
+// Título de sección con tabs
+.tabs-section-title {
+  color: var(--tab-title-color);
+  font-family: 'Inter', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 32px;
+  letter-spacing: 0px;
+  text-align: left;
+  margin-bottom: 16px;
+}
+
+// Estilos globales para p-tabview de PrimeNG
+.p-tabview {
+  .p-tabview-nav {
+    background: transparent !important;
+    border: none !important;
+    border-bottom: 1px solid var(--tab-border-color) !important;
+    gap: 0 !important;
+
+    li {
+      margin-right: 0 !important;
+
+      .p-tabview-nav-link {
+        background: transparent !important;
+        border: none !important;
+        border-bottom: 2px solid transparent !important;
+        color: var(--tab-inactive-color) !important;
+        font-family: 'Inter', sans-serif !important;
+        font-size: 14px !important;
+        font-weight: 500 !important;
+        padding: 12px 24px !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+        transition: all 0.2s ease !important;
+
+        &:hover {
+          background: #f9fafb !important;
+          color: var(--tab-title-color) !important;
+        }
+
+        &:focus {
+          box-shadow: none !important;
+        }
+      }
+
+      &.p-highlight {
+        .p-tabview-nav-link {
+          color: var(--tab-active-color) !important;
+          border-bottom: 2px solid var(--tab-active-color) !important;
+          font-weight: 600 !important;
+        }
+      }
+    }
+  }
+
+  .p-tabview-panels {
+    background: transparent !important;
+    padding: 24px 0 !important;
+    border: none !important;
+  }
+
+  .p-tabview-panel {
+    padding: 0 !important;
+  }
+}
+
+// ============================================
+// PADDING GLOBAL PARA CONTENEDORES DE COMPONENTES
+// ============================================
+.dashboard-container,
+.explorador-container,
+.organigrama-container,
+.org-operativo-container,
+.gestion-usuarios-container,
+.ausentismo-container,
+.rotacion-container,
+.detalle-container,
+.analitica-container,
+.expediente-container,
+.expediente-toolbar,
+.login-container,
+.report-container,
+.capacitacion-container,
+.escolaridad-container,
+.calificacion-container,
+.evaluacion-container,
+.donut-chart-container {
+  padding: 1.5rem !important;
+}
+
+// ============================================
+// CARDS INSTITUCIONALES (estilo unificado)
+// ============================================
+.card-datos-completos {
+  background: #ffffff !important;
+  border: 1px solid #e5e7eb !important;
+  border-radius: 12px !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+  overflow: hidden !important;
+
+  .p-card-header {
+    padding: 0 !important;
+    border-bottom: 1px solid #f0f0f0 !important;
+    background: #fafafa !important;
+  }
+
+  .p-card-body {
+    padding: 16px !important;
+  }
+
+  .p-card-content {
+    padding: 0 !important;
+  }
+}
+
+.card-header-custom {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  color: #13322b !important;
+  padding: 12px 16px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin: 0 !important;
+
+  i {
+    color: #1a8754 !important;
+    font-size: 14px !important;
+  }
+}
+
+// Estilos para data-grid dentro de cards
+.data-grid-uniform {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+
+  .data-row {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    align-items: center;
+    gap: 16px;
+    padding: 10px 0;
+    border-bottom: 1px solid #f0f0f0;
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  .data-label {
+    font-size: 11px;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+
+  .data-value {
+    font-size: 13px;
+    color: #333;
+    font-weight: 500;
+    word-break: break-word;
+  }
+}
+
+.data-section-divider {
+  height: 1px;
+  background: #e0e0e0;
+  margin: 12px 0;
+}
+
+.data-section-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #13322b;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+
+  i {
+    color: #1a8754;
+    font-size: 12px;
+  }
+}
+
+// Tab content uniform
+.tab-content-uniform {
+  padding: 16px 0;
+}
+
+// Section headers uniformes
+.section-header-uniform {
+  font-size: 14px;
+  font-weight: 600;
+  color: #13322b;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0;
+  border-bottom: 1px solid #f0f0f0;
+  margin-bottom: 12px;
+
+  i {
+    color: #1a8754;
+  }
+}
+
+.section-block {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+// ============================================
+// TABLAS CON SCROLL HORIZONTAL
+// ============================================
+.tabla-scroll-horizontal {
+  width: 100%;
+  overflow-x: auto;
+  
+  .p-datatable {
+    min-width: 800px;
+  }
+}
+
+// Aplicar scroll horizontal a todas las tablas institucionales dentro de cards
+.card-datos-completos {
+  .p-datatable-wrapper {
+    overflow-x: auto;
+  }
+  
+  .p-datatable {
+    min-width: 100%;
+  }
+  
+  .p-datatable-table {
+    min-width: 600px;
+  }
+}
+
+// Estilo para tablas que necesitan scroll
+.p-datatable.tabla-institucional {
+  .p-datatable-wrapper {
+    overflow-x: auto;
+  }
+  
+  .p-datatable-table {
+    min-width: 100%;
+  }
+}
+
+// Variante de tabs con fondo
+.tabs-institucional-filled {
+  .p-tabview-nav {
+    background: #f9fafb !important;
+    border-radius: 8px 8px 0 0 !important;
+    padding: 8px 8px 0 8px !important;
+
+    li {
+      .p-tabview-nav-link {
+        border-radius: 8px 8px 0 0 !important;
+        padding: 10px 20px !important;
+      }
+
+      &.p-highlight {
+        .p-tabview-nav-link {
+          background: #ffffff !important;
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__code-review-graph__get_architecture_overview_tool",
+      "mcp__code-review-graph__list_communities_tool",
+      "Bash(grep -n '`' \"C:\\\\Users\\\\ivan.mejia\\\\Proyectos\\\\Evaluacion360\\\\frontend\\\\gui-evaluacion360\\\\src\\\\app\\\\components\\\\dashboard\\\\dashboard.component.ts\")",
+      "Bash(npx tsc:*)",
+      "Bash(npx ng:*)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:8082/api/evaluaciones-cdi/escolaridad)",
+      "Bash(curl -s http://localhost:8082/api/evaluaciones-cdi/escolaridad)",
+      "Bash(powershell.exe:*)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code} - %{time_total}s\" http://localhost:8082/api/evaluaciones-cdi/escolaridad)",
+      "Bash(python -c \"import sys,json; data=json.load\\(sys.stdin\\); print\\(len\\(data\\), 'registros'\\)\")",
+      "Bash(node -e \"let d='';process.stdin.on\\('data',c=>d+=c\\);process.stdin.on\\('end',\\(\\)=>console.log\\(JSON.parse\\(d\\).length,'registros'\\)\\)\")",
+      "Bash(curl:*)",
+      "Bash(npm run:*)",
+      "Bash(grep -o \"DEBUG:.\\\\{0,50\\\\}\")",
+      "Bash(xcopy /E /Y /I \"C:/Users/ivan.mejia/Proyectos/Evaluacion360/frontend/gui-evaluacion360/dist/gui-evaluacion360/browser\" \"C:/Users/ivan.mejia/Proyectos/Evaluacion360/backend/target/classes/static\")",
+      "Bash(cp -r \"C:/Users/ivan.mejia/Proyectos/Evaluacion360/frontend/gui-evaluacion360/dist/gui-evaluacion360/browser/.\" \"C:/Users/ivan.mejia/Proyectos/Evaluacion360/backend/src/main/resources/static/\")",
+      "Bash(cp -r \"C:/Users/ivan.mejia/Proyectos/Evaluacion360/frontend/gui-evaluacion360/dist/gui-evaluacion360/browser/.\" \"C:/Users/ivan.mejia/Proyectos/Evaluacion360/backend/target/classes/static/\")",
+      "Bash(xcopy /E /Y /I \"C:/Users/ivan.mejia/Proyectos/Evaluacion360/frontend/gui-evaluacion360/dist/gui-evaluacion360/browser\" \"C:/Users/ivan.mejia/Proyectos/Evaluacion360/backend/src/main/resources/static\")",
+      "Bash(xcopy:*)",
+      "Bash(cp -r frontend/gui-evaluacion360/dist/gui-evaluacion360/browser/. backend/src/main/resources/static/)",
+      "Bash(cp -r frontend/gui-evaluacion360/dist/gui-evaluacion360/browser/. backend/target/classes/static/)",
+      "Bash(cp -r dist/gui-evaluacion360/browser/. ../../backend/src/main/resources/static/)",
+      "Bash(cp -r dist/gui-evaluacion360/browser/. ../../backend/target/classes/static/)"
+    ]
+  },
+  "enableAllProjectMcpServers": true,
+  "enabledMcpjsonServers": [
+    "code-review-graph"
+  ]
+}

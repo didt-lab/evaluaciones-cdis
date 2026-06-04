@@ -1,0 +1,175 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans:wght@300;400;500;600;700&family=Readex+Pro:wght@400;500;600&display=swap');
+
+html {
+  zoom: 0.9;
+}
+
+// Design System Institucional
+@import 'assets/institutional-theme';
+
+// PrimeNG + PrimeIcons
+@import 'primeicons/primeicons.css';
+@import 'primeng/resources/themes/lara-light-green/theme.css';
+@import 'primeng/resources/primeng.css';
+
+// Variables IMSS
+$imss-green: #006455;
+$imss-green-light: #007d6a;
+$imss-accent: #00897b;
+
+// Neutros
+$gray-50: #fafafa;
+$gray-100: #f5f5f5;
+$gray-200: #eeeeee;
+$gray-300: #e0e0e0;
+$gray-500: #9e9e9e;
+$gray-600: #757575;
+$gray-700: #616161;
+$gray-800: #424242;
+$gray-900: #212121;
+
+// Reset
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; }
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif !important;
+  background-color: $gray-100;
+  color: $gray-800;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 600;
+  color: $imss-green;
+}
+
+// PrimeNG - Botones
+.p-button {
+  background: var(--secondary);
+  border: none;
+  border-radius: var(--radius-base);
+  font-weight: 500;
+  transition: all 0.2s ease;
+
+  &:enabled:hover { background: var(--secondary-hover); }
+  &:enabled:focus { box-shadow: 0 0 0 3px rgba(19, 50, 43, 0.25); }
+}
+
+// PrimeNG - Cards
+.p-card {
+  background: white;
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.05);
+
+  .p-card-title { color: $imss-green; font-weight: 600; }
+  .p-card-content { padding: 1.25rem; }
+}
+
+// PrimeNG - Tablas
+.p-datatable {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid $gray-200;
+
+  .p-datatable-thead > tr > th {
+    background: $imss-green;
+    color: white;
+    font-weight: 600;
+    font-size: 0.8125rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 1rem 1.25rem;
+    border: none;
+  }
+
+  .p-datatable-tbody > tr {
+    > td {
+      padding: 0.875rem 1.25rem;
+      border-bottom: 1px solid $gray-100;
+      color: $gray-700;
+      font-size: 0.85rem;
+    }
+    &:nth-child(even) { background: $gray-50; }
+    &:hover { background: linear-gradient(135deg, #e8f5e9 0%, #f1f8e9 100%); }
+  }
+}
+
+// PrimeNG - Tabs
+.p-tabview {
+  .p-tabview-nav {
+    background: white;
+    border: none;
+    border-bottom: 2px solid $gray-200;
+
+    li {
+      .p-tabview-nav-link {
+        border: none;
+        color: $gray-600;
+        font-weight: 500;
+        border-bottom: 3px solid transparent;
+        margin-bottom: -2px;
+        &:not(.p-disabled):focus { box-shadow: none; }
+      }
+      &.p-highlight .p-tabview-nav-link {
+        color: $imss-green;
+        border-bottom-color: $imss-green;
+      }
+    }
+  }
+}
+
+// PrimeNG - Dialog
+.p-dialog {
+  border-radius: 12px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+  border: none;
+  overflow: hidden;
+
+  .p-dialog-header {
+    background: white;
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid $gray-200;
+    .p-dialog-title { font-weight: 600; font-size: 1.1rem; color: $gray-800; }
+  }
+
+  .p-dialog-content { padding: 1.5rem; color: $gray-700; }
+
+  .p-dialog-footer {
+    padding: 1rem 1.5rem;
+    background: $gray-50;
+    border-top: 1px solid $gray-200;
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+  }
+}
+
+// Contenedores globales
+.page-container {
+  padding: 1.5rem;
+}
+
+// PrimeNG - Dropdown panel (fix z-index y overflow)
+.p-dropdown-panel {
+  z-index: 9999 !important;
+}
+
+// Alertas
+.sgt-alert {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  border-left: 3px solid;
+
+  &.sgt-alert-error { background: #fef2f2; border-left-color: #ef4444; color: #991b1b; }
+  &.sgt-alert-warn { background: #fffbeb; border-left-color: #f59e0b; color: #92400e; }
+  &.sgt-alert-success { background: #f0fdf4; border-left-color: #22c55e; color: #166534; }
+  &.sgt-alert-info { background: #eff6ff; border-left-color: #3b82f6; color: #1e40af; }
+}

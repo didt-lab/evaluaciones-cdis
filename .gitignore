@@ -1,0 +1,19 @@
+# ── Backend (Maven / Spring Boot) ──
+backend/target/
+backend/.mvn/wrapper/maven-wrapper.jar
+backend/src/main/resources/application-local.properties
+
+# ── Frontend (Node / Angular) ──
+frontend/gui-evaluacion360/node_modules/
+frontend/gui-evaluacion360/dist/
+frontend/gui-evaluacion360/.angular/
+
+# ── IDE / OS ──
+.idea/
+.vscode/
+*.iml
+*.DS_Store
+Thumbs.db
+
+# ── Archivos temporales de watch ──
+frontend/gui-evaluacion360/.watch-output.txt
