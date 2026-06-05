@@ -1,9 +1,12 @@
 # ── Stage 1: Build Angular ──────────────────────────────────────
 FROM registry.access.redhat.com/ubi8/nodejs-18:latest AS frontend
+USER root
 WORKDIR /app
-COPY frontend/gui-evaluacion360/package*.json ./
+RUN chown -R 1001:0 /app
+USER 1001
+COPY --chown=1001:0 frontend/gui-evaluacion360/package*.json ./
 RUN npm install --ignore-scripts
-COPY frontend/gui-evaluacion360/ ./
+COPY --chown=1001:0 frontend/gui-evaluacion360/ ./
 RUN npm run build -- --configuration production
 
 # ── Stage 2: Build Spring Boot ───────────────────────────────────
