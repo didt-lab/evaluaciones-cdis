@@ -38,6 +38,27 @@ public class EvaluacionCdiController {
         return ResponseEntity.ok(service.getTrayectoriaCdis());
     }
 
+
+    @GetMapping("/calificaciones")
+    public ResponseEntity<List<Map<String, Object>>> getCalificaciones() {
+        return ResponseEntity.ok(service.getCalificaciones());
+    }
+
+    @GetMapping("/evaluaciones/resumen")
+    public ResponseEntity<List<Map<String, Object>>> getEvaluacionesResumen() {
+        return ResponseEntity.ok(service.getEvaluacionesResumen());
+    }
+
+    @GetMapping("/evaluaciones/por-tipo")
+    public ResponseEntity<List<Map<String, Object>>> getEvaluacionesPorTipo() {
+        return ResponseEntity.ok(service.getEvaluacionesPorTipo());
+    }
+
+    @GetMapping("/evaluaciones/por-competencia")
+    public ResponseEntity<List<Map<String, Object>>> getEvaluacionesPorCompetencia() {
+        return ResponseEntity.ok(service.getEvaluacionesPorCompetencia());
+    }
+
     @PostMapping("/fotos/batch")
     public ResponseEntity<Map<String, Object>> getFotosBatch(@RequestBody List<String> matriculas) {
         return ResponseEntity.ok(service.getFotosBatch(matriculas));

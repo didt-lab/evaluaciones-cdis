@@ -1,4 +1,6 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import ExcelJS from 'exceljs';
+import { forkJoin } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { CardModule } from 'primeng/card';
 import { TableModule } from 'primeng/table';
@@ -99,6 +101,12 @@ import { ApiService } from '../../services/api.service';
                     (input)="recalcularTablaBase()"
                     placeholder="Buscar..." class="busqueda-input"/>
                 </div>
+                <button class="export-btn export-btn-excel" (click)="descargarExcel()" title="Descargar Excel">
+                  <i class="pi pi-file-excel"></i> Excel
+                </button>
+                <button class="export-btn export-btn-pdf" (click)="descargarPDF()" title="Descargar PDF">
+                  <i class="pi pi-file-pdf"></i> PDF
+                </button>
               </div>
             </div>
 
@@ -179,6 +187,11 @@ import { ApiService } from '../../services/api.service';
                           [class.det-btn-active]="getRowTipo(row.matricula) === 'trayectoria'"
                           (click)="setRowDetalle(row, 'trayectoria')">
                           <i class="pi pi-map"></i> Trayectoria
+                        </button>
+                        <button class="det-btn det-btn-cal"
+                          [class.det-btn-active]="getRowTipo(row.matricula) === 'calificaciones'"
+                          (click)="setRowDetalle(row, 'calificaciones')">
+                          <i class="pi pi-star"></i> Calificaciones
                         </button>
                         @if (expandedRowKeys[row.matricula]) {
                           <button class="det-btn det-btn-close" (click)="setRowDetalle(row, '')">
@@ -280,8 +293,16 @@ import { ApiService } from '../../services/api.service';
                           <div class="tray-exp-label">
                             <i class="pi pi-map"></i>
                             <span>Trayectoria · {{ formatNombre(row.nombre) }}</span>
-                            @if (getAntiguedad(row.matricula) != null) {
-                              <span class="tray-exp-antiguedad" style="margin-left:4px">{{ getAntiguedad(row.matricula) }} año(s) antigüedad</span>
+                            @if (getTrayInfo(row.matricula); as info) {
+                              @if (info.anios_trayectoria != null) {
+                                <span class="tray-info-badge tray-badge-tray">{{ info.anios_trayectoria }} año(s) trayectoria laboral</span>
+                              }
+                              @if (info.antiguedad_imss != null) {
+                                <span class="tray-info-badge tray-badge-imss">{{ info.antiguedad_imss }} año(s) IMSS</span>
+                              }
+                              @if (info.total_anios_experiencia != null) {
+                                <span class="tray-info-badge tray-badge-exp">{{ info.total_anios_experiencia }} año(s) total experiencia</span>
+                              }
                             }
                           </div>
                           @if (cargandoTrayectoria) {
@@ -299,6 +320,9 @@ import { ApiService } from '../../services/api.service';
                                   </div>
                                   <div class="tray-exp-content">
                                     <span class="tray-exp-fecha">{{ mov.fec_movimiento || '—' }}</span>
+                                    @if (mov.des_tipo_movimiento) {
+                                      <span class="tray-mov-badge">{{ mov.des_tipo_movimiento }}</span>
+                                    }
                                     @if (mov.des_puesto_nuevo) {
                                       <span class="tray-exp-puesto">{{ mov.des_puesto_nuevo }}</span>
                                     }
@@ -313,8 +337,47 @@ import { ApiService } from '../../services/api.service';
                         </div>
                       }
 
+                      @if (getRowTipo(row.matricula) === 'calificaciones') {
+                        <div class="detail-exp-container detail-exp-cal">
+                          <div class="detail-exp-label">
+                            <i class="pi pi-star"></i>
+                            <span>Calificaciones · {{ formatNombre(row.nombre) }}</span>
+                            @if (getCalTotal(row.matricula) != null) {
+                              <span [class]="getTotalClass(getCalTotal(row.matricula))" style="margin-left:8px">
+                                Total: {{ getCalTotal(row.matricula) | number:'1.2-2' }}
+                              </span>
+                            }
+                          </div>
+                          @if (cargandoCal) {
+                            <p-skeleton height="80px" borderRadius="8px"/>
+                          } @else if (getCalTotal(row.matricula) != null) {
+                            <div class="detail-exp-grid">
+                              @for (rubro of getRubros(getCalRow(row.matricula)); track rubro.key) {
+                                <div class="detail-exp-item">
+                                  <span class="detail-exp-key">{{ rubro.label }}</span>
+                                  <span [class]="getCalClass(rubro.val)" class="detail-exp-val">{{ rubro.val | number:'1.1-1' }}</span>
+                                  <div class="cal-bar-bg">
+                                    <div class="cal-bar-fill" [style.width.%]="rubro.val" [class]="getTotalBarClass(rubro.val)"></div>
+                                  </div>
+                                </div>
+                              }
+                              <div class="detail-exp-item">
+                                <span class="detail-exp-key">TOTAL FINAL</span>
+                                <span [class]="getTotalClass(getCalTotal(row.matricula))" class="detail-exp-val">{{ getCalTotal(row.matricula) | number:'1.2-2' }}</span>
+                                <div class="cal-bar-bg">
+                                  <div class="cal-bar-fill" [style.width.%]="getCalTotal(row.matricula)" [class]="getTotalBarClass(getCalTotal(row.matricula))"></div>
+                                </div>
+                              </div>
+                            </div>
+                          } @else {
+                            <span class="sin-dato-txt">Sin calificaciones registradas</span>
+                          }
+                        </div>
+                      }
+
                     </td>
                   </tr>
+
                 </ng-template>
 
                 <ng-template pTemplate="emptymessage">
@@ -549,10 +612,20 @@ import { ApiService } from '../../services/api.service';
                         <div class="card-seccion-header">
                           <i class="pi pi-map"></i>
                           <span>Trayectoria</span>
-                          @if (getAntiguedad(cdi.matricula) != null) {
-                            <span class="traj-total-badge" style="margin-left:4px;background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe">{{ getAntiguedad(cdi.matricula) }} año(s)</span>
-                          }
                         </div>
+                        @if (getTrayInfo(cdi.matricula); as info) {
+                          <div class="tray-card-badges">
+                            @if (info.anios_trayectoria != null) {
+                              <span class="tray-info-badge tray-badge-tray">{{ info.anios_trayectoria }} a. trayectoria laboral</span>
+                            }
+                            @if (info.antiguedad_imss != null) {
+                              <span class="tray-info-badge tray-badge-imss">{{ info.antiguedad_imss }} a. IMSS</span>
+                            }
+                            @if (info.total_anios_experiencia != null) {
+                              <span class="tray-info-badge tray-badge-exp">{{ info.total_anios_experiencia }} a. total experiencia</span>
+                            }
+                          </div>
+                        }
                         <div class="timeline">
                           @for (mov of getMovimientos(cdi.matricula); track mov.num_movimiento; let last = $last) {
                             <div class="timeline-item" [class.timeline-last]="last">
@@ -586,6 +659,166 @@ import { ApiService } from '../../services/api.service';
             </p-carousel>
             }
           }
+        </p-tabPanel>
+
+        <!-- ── Pestaña 4: Evaluaciones 360 ── -->
+        <p-tabPanel>
+          <ng-template pTemplate="header">
+            <i class="pi pi-chart-bar" style="margin-right:6px"></i> Evaluaciones 360
+          </ng-template>
+
+          <div class="ev-card">
+            <div class="ev-card-header">
+              <i class="pi pi-chart-bar"></i>
+              <span>Ranking · Evaluaciones 360°</span>
+            </div>
+
+            @if (cargandoEval) {
+              <div style="padding: 16px;">
+                @for (i of [1,2,3,4,5]; track i) {
+                  <p-skeleton height="44px" styleClass="mb-2" borderRadius="6px"/>
+                }
+              </div>
+            } @else if (!datosEvalResumen.length) {
+              <div class="ev-error">
+                <i class="pi pi-info-circle"></i>
+                <span>Sin datos de evaluaciones para el período activo.</span>
+              </div>
+            } @else {
+              <p-table
+                [value]="datosEvalResumen"
+                dataKey="matricula"
+                [expandedRowKeys]="expandedEvalKeys"
+                styleClass="tabla-ev"
+                [rowHover]="true"
+                [paginator]="true"
+                [rows]="15"
+                [showCurrentPageReport]="true"
+                currentPageReportTemplate="{first}-{last} de {totalRecords}"
+                [scrollable]="true">
+
+                <ng-template pTemplate="header">
+                  <tr>
+                    <th style="width:48px"></th>
+                    <th style="width:60px; text-align:center">Pos.</th>
+                    <th pSortableColumn="nombre" style="min-width:240px">Nombre <p-sortIcon field="nombre"/></th>
+                    <th style="width:110px; min-width:110px">Matrícula</th>
+                    <th pSortableColumn="ooad" style="min-width:130px">OOAD <p-sortIcon field="ooad"/></th>
+                    <th style="min-width:110px">Tipo OOAD</th>
+                    <th style="min-width:130px">Titular</th>
+                    <th pSortableColumn="score_promedio" style="min-width:110px; text-align:center">Score <p-sortIcon field="score_promedio"/></th>
+                    <th style="min-width:90px; text-align:center">Período</th>
+                  </tr>
+                </ng-template>
+
+                <ng-template pTemplate="body" let-row let-i="rowIndex">
+                  <tr>
+                    <td style="width:48px">
+                      <button class="det-btn det-btn-eval"
+                        [class.det-btn-active]="expandedEvalKeys[row.matricula]"
+                        (click)="toggleEvalRow(row.matricula)">
+                        <i [class]="expandedEvalKeys[row.matricula] ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"></i>
+                      </button>
+                    </td>
+                    <td style="width:60px; text-align:center">
+                      @if (row.posicion === 1) { <span class="medalla">🥇</span> }
+                      @else if (row.posicion === 2) { <span class="medalla">🥈</span> }
+                      @else if (row.posicion === 3) { <span class="medalla">🥉</span> }
+                      @else { <span class="ranking-num">{{ row.posicion }}</span> }
+                    </td>
+                    <td>
+                      <div class="cdi-nombre-cell">
+                        @if (getFoto(row.matricula)) {
+                          <img [src]="'data:image/jpeg;base64,' + getFoto(row.matricula)" class="cdi-avatar" [alt]="row.nombre"/>
+                        } @else {
+                          <span class="cdi-avatar-placeholder">{{ formatNombre(row.nombre).charAt(0) }}</span>
+                        }
+                        <div class="cdi-nombre">{{ formatNombre(row.nombre) }}</div>
+                      </div>
+                    </td>
+                    <td><span class="cdi-matricula-cell">{{ row.matricula }}</span></td>
+                    <td><span class="ooad-chip">{{ row.ooad || '—' }}</span></td>
+                    <td><span class="tipo-ooad-chip">{{ row.tipo_ooad || '—' }}</span></td>
+                    <td><span class="escolaridad-nombre">{{ row.titular_encargado || '—' }}</span></td>
+                    <td style="text-align:center">
+                      <div style="display:flex; flex-direction:column; align-items:center; gap:2px">
+                        <span [class]="getScoreClass(row.score_promedio)">{{ row.score_promedio | number:'1.2-2' }}</span>
+                        <span style="font-size:9px; color:#6b7280; font-weight:500">{{ row.categoria }}</span>
+                      </div>
+                    </td>
+                    <td style="text-align:center">
+                      <span class="eval-periodo-badge">{{ row.periodo }}</span>
+                    </td>
+                  </tr>
+                </ng-template>
+
+                <ng-template pTemplate="rowexpansion" let-row>
+                  <tr>
+                    <td colspan="9" style="padding:0 !important">
+                      <div class="eval-exp-container">
+
+                        <!-- Por tipo evaluador -->
+                        <div class="eval-exp-section">
+                          <div class="eval-exp-section-title">
+                            <i class="pi pi-users"></i> Por Tipo Evaluador
+                          </div>
+                          <div class="eval-tipos-grid">
+                            @for (tipo of getEvalTipos(row.matricula); track tipo.tipo_evaluador) {
+                              <div class="eval-tipo-card">
+                                <span [class]="getScoreClass(tipo.score_tipo)" style="font-size:13px; font-weight:800; white-space:nowrap">
+                                  {{ tipo.score_tipo | number:'1.1-1' }}
+                                </span>
+                                <div style="display:flex; flex-direction:column; gap:2px">
+                                  <div class="eval-tipo-name">{{ tipo.tipo_evaluador }}</div>
+                                  <div class="eval-tipo-meta">
+                                    <span class="eval-peso-badge">Peso: {{ tipo.peso }}</span>
+                                    <span class="eval-n-badge">Pond: {{ tipo.score_ponderado | number:'1.1-1' }}</span>
+                                    <span class="eval-n-badge">Evals: {{ tipo.num_evaluaciones }}</span>
+                                  </div>
+                                </div>
+                              </div>
+                            }
+                            @if (!getEvalTipos(row.matricula).length) {
+                              <span class="sin-dato-txt">Sin detalle por tipo evaluador</span>
+                            }
+                          </div>
+                        </div>
+
+                        <!-- Por competencia -->
+                        <div class="eval-exp-section">
+                          <div class="eval-exp-section-title">
+                            <i class="pi pi-list"></i> Por Competencia
+                          </div>
+                          @if (getEvalComps(row.matricula).length) {
+                            <div class="detail-exp-grid">
+                              @for (comp of getEvalComps(row.matricula); track comp.competencia) {
+                                <div class="detail-exp-item">
+                                  <span class="detail-exp-key">{{ comp.competencia }}</span>
+                                  <span [class]="getScoreClass(comp.score_competencia)" class="detail-exp-val">
+                                    {{ comp.score_competencia | number:'1.0-0' }}
+                                  </span>
+                                  <div class="cal-bar-bg">
+                                    <div class="cal-bar-fill" [style.width.%]="comp.score_competencia" [class]="getTotalBarClass(comp.score_competencia)"></div>
+                                  </div>
+                                </div>
+                              }
+                            </div>
+                          } @else {
+                            <span class="sin-dato-txt">Sin detalle por competencia</span>
+                          }
+                        </div>
+
+                      </div>
+                    </td>
+                  </tr>
+                </ng-template>
+
+                <ng-template pTemplate="emptymessage">
+                  <tr><td colspan="9" style="text-align:center; padding: 32px; color:#9ca3af;">Sin resultados</td></tr>
+                </ng-template>
+              </p-table>
+            }
+          </div>
         </p-tabPanel>
 
       </p-tabView>
@@ -1105,6 +1338,10 @@ import { ApiService } from '../../services/api.service';
       color: #7c3aed; border-color: #e9d5ff;
       &:hover, &.det-btn-active { background: #7c3aed; color: white; border-color: #7c3aed; }
     }
+    .det-btn-cal {
+      color: #7c3aed; border-color: #ddd6fe;
+      &:hover, &.det-btn-active { background: #7c3aed; color: white; border-color: #7c3aed; }
+    }
     .det-btn-close {
       color: #dc2626; border-color: #fecaca; padding: 4px 6px;
       &:hover { background: #dc2626; color: white; border-color: #dc2626; }
@@ -1175,12 +1412,21 @@ import { ApiService } from '../../services/api.service';
 
     /* ── Row expansion: horizontal timeline ── */
     :host ::ng-deep .tray-exp-row > td { padding: 0 !important; }
+    :host ::ng-deep .tabla-ev { table-layout: fixed; }
+    :host ::ng-deep .tabla-ev .p-datatable-tbody > tr > td[colspan] {
+      overflow: hidden; max-width: 0;
+    }
+    :host ::ng-deep .tabla-ev .p-datatable-tbody > tr > td[colspan] > * {
+      width: 100%; box-sizing: border-box;
+    }
 
     .tray-exp-container {
       padding: 14px 24px 18px;
       background: #f8fafc;
       border-top: 2px solid #e5e7eb;
       border-bottom: 1px solid #e5e7eb;
+      max-width: calc(100vw - 80px);
+      box-sizing: border-box;
     }
 
     .tray-exp-label {
@@ -1200,11 +1446,12 @@ import { ApiService } from '../../services/api.service';
 
     .tray-exp-timeline {
       display: flex; align-items: flex-start;
-      overflow-x: auto; padding-bottom: 6px;
-      scrollbar-width: thin; scrollbar-color: #d1d5db transparent;
-      &::-webkit-scrollbar { height: 4px; }
-      &::-webkit-scrollbar-track { background: transparent; }
-      &::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 4px; }
+      overflow-x: auto; padding-bottom: 8px;
+      max-width: 100%;
+      scrollbar-width: thin; scrollbar-color: #9ca3af #f3f4f6;
+      &::-webkit-scrollbar { height: 6px; }
+      &::-webkit-scrollbar-track { background: #f3f4f6; border-radius: 4px; }
+      &::-webkit-scrollbar-thumb { background: #9ca3af; border-radius: 4px; }
     }
 
     .tray-exp-item {
@@ -1242,6 +1489,15 @@ import { ApiService } from '../../services/api.service';
     }
 
     .tray-exp-fecha { font-size: 10px; color: #9ca3af; }
+
+    .tray-mov-badge {
+      background: #f1f5f9; color: #64748b;
+      border: 1px solid #e2e8f0;
+      padding: 1px 6px; border-radius: 6px;
+      font-size: 8px; font-weight: 600;
+      letter-spacing: 0.3px; text-transform: uppercase;
+      white-space: nowrap;
+    }
 
     .tray-exp-tipo {
       background: #eff6ff; color: #1d4ed8;
@@ -1293,6 +1549,21 @@ import { ApiService } from '../../services/api.service';
 
     .sin-dato-txt {
       font-size: 11px; color: #d1d5db; font-style: italic;
+    }
+
+    .tray-info-badge {
+      padding: 1px 8px; border-radius: 8px;
+      font-size: 9px; font-weight: 600;
+      border: 1px solid; white-space: nowrap;
+      margin-left: 4px;
+    }
+    .tray-badge-tray { background: #f0fdf4; color: #15803d; border-color: #bbf7d0; }
+    .tray-badge-imss { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+    .tray-badge-exp  { background: #fdf4ff; color: #7c3aed; border-color: #e9d5ff; }
+
+    .tray-card-badges {
+      display: flex; flex-wrap: wrap; gap: 4px;
+      margin-bottom: 6px;
     }
 
     /* ── Timeline ── */
@@ -1366,6 +1637,107 @@ import { ApiService } from '../../services/api.service';
       font-size: 10px; color: #6b7280; line-height: 1.3;
     }
 
+    /* ── Panel calificaciones en expansión ── */
+    .detail-exp-cal {
+      border-left-color: #7c3aed;
+      background: linear-gradient(to right, #fdf4ff 0%, #fafafa 60%);
+    }
+    .detail-exp-cal .detail-exp-label i { color: #7c3aed; }
+
+    .cal-bar-bg {
+      width: 100%; height: 7px; background: #f3f4f6;
+      border-radius: 4px; overflow: hidden; margin-top: 2px;
+    }
+    .cal-bar-fill { height: 100%; border-radius: 4px; transition: width 0.4s; }
+
+    /* ── Calificaciones ── */
+    .cal-leyenda {
+      display: flex; gap: 16px; align-items: center;
+      padding: 10px 20px; border-bottom: 1px solid #f0f0f0;
+      background: #fafafa; flex-wrap: wrap;
+    }
+    .cal-ley-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #6b7280; }
+    .cal-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .cal-dot-a { background: #15803d; }
+    .cal-dot-b { background: #0aa16e; }
+    .cal-dot-c { background: #f59e0b; }
+    .cal-dot-d { background: #dc2626; }
+
+    .th-rubro {
+      text-align: center !important;
+      background: #f4f7fc !important;
+    }
+    .th-total {
+      text-align: center !important;
+      background: #13322b !important;
+      color: white !important;
+    }
+    :host ::ng-deep .tabla-cal .p-datatable-thead > tr > th.th-total {
+      background: #13322b !important; color: white !important;
+    }
+
+    .td-rubro { text-align: center !important; }
+    .td-total { min-width: 110px; }
+
+    .cal-badge {
+      display: inline-block;
+      padding: 3px 10px; border-radius: 20px;
+      font-size: 12px; font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .cal-a { background: #dcfce7; color: #15803d; }
+    .cal-b { background: #d1fae5; color: #0aa16e; }
+    .cal-c { background: #fef3c7; color: #b45309; }
+    .cal-d { background: #fee2e2; color: #dc2626; }
+
+    .total-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .total-badge {
+      display: inline-block;
+      padding: 4px 12px; border-radius: 20px;
+      font-size: 13px; font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .total-a { background: #13322b; color: white; }
+    .total-b { background: #0aa16e; color: white; }
+    .total-c { background: #f59e0b; color: white; }
+    .total-d { background: #dc2626; color: white; }
+
+    .total-bar-bg {
+      width: 80px; height: 5px; background: #e5e7eb; border-radius: 4px; overflow: hidden;
+    }
+    .total-bar-fill { height: 100%; border-radius: 4px; transition: width 0.4s; }
+    .bar-a { background: #15803d; }
+    .bar-b { background: #0aa16e; }
+    .bar-c { background: #f59e0b; }
+    .bar-d { background: #dc2626; }
+
+    /* Export buttons */
+    .export-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 12px; border-radius: 6px;
+      font-size: 12px; font-weight: 600;
+      cursor: pointer; border: 1px solid;
+      transition: all 0.18s; white-space: nowrap;
+      i { font-size: 13px; }
+    }
+    .export-btn-excel {
+      background: #f0fdf4; color: #15803d; border-color: #bbf7d0;
+      &:hover { background: #15803d; color: white; border-color: #15803d; }
+    }
+    .export-btn-pdf {
+      background: #fff1f2; color: #dc2626; border-color: #fecaca;
+      &:hover { background: #dc2626; color: white; border-color: #dc2626; }
+    }
+
+    @media print {
+      .ev-header, .kpi-grid, .ev-tabs .p-tabview-nav,
+      .ev-card-header-actions, .detalle-btns,
+      .p-paginator { display: none !important; }
+      .ev-container { padding: 0; background: white; }
+      .ev-card { border: none; box-shadow: none; }
+      :host ::ng-deep .tabla-ev .p-datatable-tbody > tr > td[colspan] { display: none !important; }
+    }
+
     @media (max-width: 1400px) {
       :host ::ng-deep .perfil-carousel .p-carousel-item {
         flex: 0 0 33.333% !important; max-width: 33.333% !important;
@@ -1389,6 +1761,72 @@ import { ApiService } from '../../services/api.service';
       :host ::ng-deep .perfil-carousel .p-carousel-item {
         flex: 0 0 100% !important; max-width: 100% !important;
       }
+    }
+
+    /* ── Evaluaciones 360 ── */
+    .eval-exp-container {
+      padding: 16px 24px 20px;
+      background: #f8fafc;
+      border-top: 2px solid #e5e7eb;
+      display: flex; gap: 32px; flex-wrap: wrap;
+      box-sizing: border-box; width: 100%;
+    }
+
+    .eval-exp-section {
+      flex: 1; min-width: 280px;
+    }
+
+    .eval-exp-section-title {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 700; color: #374151;
+      text-transform: uppercase; letter-spacing: 0.4px;
+      margin-bottom: 12px;
+      i { font-size: 12px; color: #0aa16e; }
+    }
+
+    .eval-tipos-grid {
+      display: flex; gap: 12px; flex-wrap: wrap;
+    }
+
+    .eval-tipo-card {
+      background: white; border: 1px solid #e5e7eb;
+      border-radius: 8px; padding: 6px 12px;
+      display: flex; align-items: center; gap: 10px;
+      flex-shrink: 0;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+
+    .eval-tipo-name {
+      font-size: 11px; font-weight: 600; color: #374151;
+      max-width: 120px; line-height: 1.3;
+    }
+
+    .eval-tipo-meta {
+      display: flex; gap: 4px; flex-wrap: wrap;
+    }
+
+    .eval-peso-badge {
+      background: #eff6ff; color: #1d4ed8;
+      padding: 1px 6px; border-radius: 6px;
+      font-size: 10px; font-weight: 600;
+    }
+
+    .eval-n-badge {
+      background: #f3f4f6; color: #6b7280;
+      padding: 1px 6px; border-radius: 6px;
+      font-size: 10px; font-weight: 600;
+    }
+
+    .eval-periodo-badge {
+      background: #f0fdf4; color: #15803d;
+      border: 1px solid #bbf7d0;
+      padding: 2px 8px; border-radius: 12px;
+      font-size: 11px; font-weight: 600; white-space: nowrap;
+    }
+
+    .det-btn-eval {
+      color: #0aa16e; border-color: #a7f3d0;
+      &:hover, &.det-btn-active { background: #0aa16e; color: white; border-color: #0aa16e; }
     }
   `]
 })
@@ -1500,6 +1938,7 @@ export class DashboardComponent implements OnInit {
         this.cargando = false;
         this.cargarFotos(data.map((r: any) => r.matricula).filter(Boolean));
         this.cargarSueldosSiNecesario();
+        this.cargarCalificaciones();
       },
       error: (err) => {
         this.error = 'Error al cargar datos. Verifica que el backend esté activo.';
@@ -1579,6 +2018,69 @@ export class DashboardComponent implements OnInit {
       this.cargarSueldosSiNecesario();
       this.cargarTrayectoriaSiNecesario();
     }
+    if (index === 3) {
+      this.cargarEvaluaciones();
+    }
+  }
+
+  private cargarCalificaciones(): void {
+    if (this.datosCalificaciones.length || this.cargandoCal) return;
+    this.cargandoCal = true;
+    this.api.getCalificaciones().subscribe({
+      next: (data) => {
+        this.datosCalificaciones = data;
+        this.calificacionesMap = new Map(
+          data.map((r: any) => [(r.matricula || '').toString().trim(), r])
+        );
+        this.cargandoCal = false;
+      },
+      error: () => { this.cargandoCal = false; }
+    });
+  }
+
+  getCalRow(matricula: string): any {
+    return this.calificacionesMap.get((matricula || '').toString().trim()) || null;
+  }
+
+  getCalTotal(matricula: string): number | null {
+    const r = this.getCalRow(matricula);
+    return r ? r.total : null;
+  }
+
+  getRubros(cal: any): Array<{key: string; label: string; val: number}> {
+    return [
+      { key: 'soft_skills',  label: 'Soft Skills',  val: cal.soft_skills  },
+      { key: 'gasto',        label: 'Gasto',         val: cal.gasto        },
+      { key: 'ups',          label: 'UPS',            val: cal.ups          },
+      { key: 'pnaec',        label: 'PNAEC',          val: cal.pnaec        },
+      { key: 'mst',          label: 'MST',            val: cal.mst          },
+      { key: 'supervision',  label: 'Supervisión',    val: cal.supervision  },
+      { key: 'remediacion',  label: 'Remediación',    val: cal.remediacion  },
+    ];
+  }
+
+  getCalClass(val: number): string {
+    if (val == null) return 'cal-badge cal-d';
+    if (val >= 90)   return 'cal-badge cal-a';
+    if (val >= 75)   return 'cal-badge cal-b';
+    if (val >= 60)   return 'cal-badge cal-c';
+    return 'cal-badge cal-d';
+  }
+
+  getTotalClass(val: number | null): string {
+    if (val == null) return 'total-badge total-d';
+    if (val >= 90)   return 'total-badge total-a';
+    if (val >= 75)   return 'total-badge total-b';
+    if (val >= 60)   return 'total-badge total-c';
+    return 'total-badge total-d';
+  }
+
+  getTotalBarClass(val: number | null): string {
+    if (val == null) return 'bar-d';
+    if (val >= 90)   return 'bar-a';
+    if (val >= 75)   return 'bar-b';
+    if (val >= 60)   return 'bar-c';
+    return 'bar-d';
   }
 
   private cargarTrayectoriaSiNecesario(): void {
@@ -1668,6 +2170,11 @@ export class DashboardComponent implements OnInit {
     this.aplicarFiltros();
   }
 
+  // Calificaciones
+  datosCalificaciones: any[]  = [];
+  calificacionesMap = new Map<string, any>();
+  cargandoCal  = false;
+
   datosConSueldos: any[] = [];
 
   private recalcularDatosConSueldos(): void {
@@ -1724,6 +2231,7 @@ export class DashboardComponent implements OnInit {
     return this.trayectoriaMap.get((matricula || '').toString().trim()) || [];
   }
 
+
   getAntiguedad(matricula: string): number | null {
     const movs = this.getMovimientos(matricula);
     if (!movs.length) return null;
@@ -1731,8 +2239,395 @@ export class DashboardComponent implements OnInit {
     return val != null ? val : null;
   }
 
+  getTrayInfo(matricula: string): { anios_trayectoria: any, antiguedad_imss: any, total_anios_experiencia: any } | null {
+    const movs = this.getMovimientos(matricula);
+    if (!movs.length) return null;
+    const last = movs[movs.length - 1];
+    return {
+      anios_trayectoria:       last.anios_trayectoria       ?? null,
+      antiguedad_imss:         last.antiguedad               ?? null,
+      total_anios_experiencia: last.total_anios_experiencia ?? null,
+    };
+  }
+
   formatNombre(nombre: string): string {
     if (!nombre) return '';
     return nombre.toUpperCase();
+  }
+
+  async descargarExcel(): Promise<void> {
+    // Asegurar que trayectoria y calificaciones estén cargadas antes de exportar
+    await Promise.all([
+      this.datosTrayectoria.length ? Promise.resolve() : new Promise<void>(resolve => {
+        if (this.cargandoTrayectoria) {
+          const check = setInterval(() => { if (!this.cargandoTrayectoria) { clearInterval(check); resolve(); } }, 200);
+        } else {
+          this.cargandoTrayectoria = true;
+          this.api.getTrayectoriaCdis().subscribe({
+            next: (data) => {
+              this.datosTrayectoria = data;
+              this.cargandoTrayectoria = false;
+              this.trayectoriaMap = new Map();
+              for (const t of data) {
+                const mat = (t.matricula || '').toString().trim();
+                if (!this.trayectoriaMap.has(mat)) this.trayectoriaMap.set(mat, []);
+                this.trayectoriaMap.get(mat)!.push(t);
+              }
+              resolve();
+            },
+            error: () => { this.cargandoTrayectoria = false; resolve(); }
+          });
+        }
+      }),
+      this.datosCalificaciones.length ? Promise.resolve() : new Promise<void>(resolve => {
+        if (this.cargandoCal) {
+          const check = setInterval(() => { if (!this.cargandoCal) { clearInterval(check); resolve(); } }, 200);
+        } else {
+          this.cargarCalificaciones();
+          const check = setInterval(() => { if (!this.cargandoCal) { clearInterval(check); resolve(); } }, 200);
+        }
+      }),
+    ]);
+
+    const workbook  = new ExcelJS.Workbook();
+    workbook.creator = 'Evaluacion360 IMSS';
+    const sheet = workbook.addWorksheet('CDIs Información General', {
+      views: [{ state: 'frozen', ySplit: 2 }]
+    });
+
+    // ── Paleta ──────────────────────────────────────────────────────
+    const VERDE_OSC  = '13322B';
+    const VERDE_MED  = '0AA16E';
+    const VERDE_LIGHT= 'F0FDF4';
+    const AZUL_LIGHT = 'EFF6FF';
+    const AZUL_TEXT  = '1D4ED8';
+    const AMARILLO_BG= 'FEF3C7';
+    const AMARILLO_TX= '92400E';
+    const GRIS_BG    = 'F4F7FC';
+    const GRIS_BDR   = 'E5E7EB';
+    const VERDE_POS  = '15803D';
+    const MORADO_BG  = 'EDE9FE';
+    const MORADO_TX  = '6D28D9';
+
+    // ── Grupos de columnas ──────────────────────────────────────────
+    const cols: Array<{
+      key: string; header: string; width: number;
+      group: 'general' | 'escolaridad' | 'sueldo' | 'trayectoria' | 'calificaciones';
+      numFmt?: string;
+    }> = [
+      { key: 'nombre',                       header: 'Nombre',                    width: 36, group: 'general' },
+      { key: 'matricula',                    header: 'Matrícula',                 width: 14, group: 'general' },
+      { key: 'des_ooad',                     header: 'OOAD',                      width: 22, group: 'general' },
+      { key: 'tipo_ooad',                    header: 'Tipo OOAD',                 width: 16, group: 'general' },
+      { key: 'titular_encargado',            header: 'Titular / Encargado',       width: 18, group: 'general' },
+      { key: 'des_licenciatura',             header: 'Licenciatura',              width: 30, group: 'escolaridad' },
+      { key: 'cedula_licenciatura',          header: 'Cédula Lic.',               width: 16, group: 'escolaridad' },
+      { key: 'des_programa_maestria',        header: 'Maestría',                  width: 30, group: 'escolaridad' },
+      { key: 'cedula_maestria',              header: 'Cédula Mtra.',              width: 16, group: 'escolaridad' },
+      { key: 'des_programa_doctorado',       header: 'Doctorado',                 width: 30, group: 'escolaridad' },
+      { key: 'cedula_doctorado',             header: 'Cédula Doc.',               width: 16, group: 'escolaridad' },
+      { key: 'desc_puesto',                  header: 'Puesto',                    width: 28, group: 'sueldo' },
+      { key: 'nivel_actual',                 header: 'Nivel Actual',              width: 14, group: 'sueldo' },
+      { key: 'total_percepciones_mayo_bruto',header: 'Total Percepciones Mayo',   width: 22, group: 'sueldo', numFmt: '"$"#,##0.00' },
+      { key: 'nuevo_nivel',                  header: 'Nuevo Nivel',               width: 14, group: 'sueldo' },
+      { key: 'nuevo_sueldo_bruto_mens',      header: 'Nuevo Sueldo Bruto',        width: 20, group: 'sueldo', numFmt: '"$"#,##0.00' },
+      { key: 'diferencia',                   header: 'Diferencia',                width: 16, group: 'sueldo', numFmt: '"$"#,##0.00' },
+      { key: 'pct_incremento',               header: '% Incremento',              width: 14, group: 'sueldo', numFmt: '0.0"%"' },
+      { key: 'tray_anios_trayectoria',       header: 'Años Trayectoria',          width: 16, group: 'trayectoria', numFmt: '0.0' },
+      { key: 'tray_antiguedad_imss',         header: 'Antigüedad IMSS',           width: 16, group: 'trayectoria', numFmt: '0.0' },
+      { key: 'tray_total_experiencia',       header: 'Total Años Experiencia',    width: 20, group: 'trayectoria', numFmt: '0.0' },
+      { key: 'cal_soft_skills',              header: 'Soft Skills',               width: 13, group: 'calificaciones', numFmt: '0.00' },
+      { key: 'cal_gasto',                    header: 'Gasto',                     width: 12, group: 'calificaciones', numFmt: '0.00' },
+      { key: 'cal_ups',                      header: 'UPS',                       width: 10, group: 'calificaciones', numFmt: '0.00' },
+      { key: 'cal_pnaec',                    header: 'PNAEC',                     width: 12, group: 'calificaciones', numFmt: '0.00' },
+      { key: 'cal_mst',                      header: 'MST',                       width: 10, group: 'calificaciones', numFmt: '0.00' },
+      { key: 'cal_supervision',              header: 'Supervisión',               width: 14, group: 'calificaciones', numFmt: '0.00' },
+      { key: 'cal_remediacion',              header: 'Remediación',               width: 14, group: 'calificaciones', numFmt: '0.00' },
+      { key: 'cal_total',                    header: 'Cal. Total',                width: 13, group: 'calificaciones', numFmt: '0.00' },
+    ];
+
+    sheet.columns = cols.map(c => ({ key: c.key, width: c.width }));
+
+    // ── Fila 1: título del reporte ──────────────────────────────────
+    const titleRow = sheet.addRow([`PROCESO DE EVALUACIÓN CDIs — Escolaridad · Coordinadores de Informática · DIDT`]);
+    sheet.mergeCells(1, 1, 1, cols.length);
+    titleRow.height = 28;
+    titleRow.getCell(1).style = {
+      font:      { bold: true, size: 13, color: { argb: 'FF' + VERDE_OSC } },
+      fill:      { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFFFF' } },
+      alignment: { vertical: 'middle', horizontal: 'left' },
+    };
+
+    // ── Fila 2: encabezados de grupo ────────────────────────────────
+    const groupRow = sheet.addRow(
+      cols.map(c =>
+        c.group === 'general'        ? 'DATOS GENERALES' :
+        c.group === 'escolaridad'    ? 'ESCOLARIDAD'      :
+        c.group === 'sueldo'         ? 'SUELDO'           :
+        c.group === 'trayectoria'    ? 'TRAYECTORIA'      : 'CALIFICACIONES'
+      )
+    );
+    groupRow.height = 18;
+    cols.forEach((c, i) => {
+      const cell = groupRow.getCell(i + 1);
+      const bg   = c.group === 'general'     ? GRIS_BG     :
+                   c.group === 'escolaridad'  ? VERDE_LIGHT  :
+                   c.group === 'sueldo'       ? AZUL_LIGHT   :
+                   c.group === 'trayectoria'  ? 'FDF4FF'     : 'FEF9C3';
+      const tx   = c.group === 'general'     ? '374957'    :
+                   c.group === 'escolaridad'  ? VERDE_POS    :
+                   c.group === 'sueldo'       ? AZUL_TEXT    :
+                   c.group === 'trayectoria'  ? '7C3AED'     : '92400E';
+      cell.style = {
+        font:      { bold: true, size: 9, color: { argb: 'FF' + tx } },
+        fill:      { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF' + bg } },
+        alignment: { vertical: 'middle', horizontal: 'center' },
+        border:    { bottom: { style: 'thin', color: { argb: 'FF' + GRIS_BDR } } },
+      };
+    });
+
+    // ── Fila 3: encabezados de columna ──────────────────────────────
+    const headerRow = sheet.addRow(cols.map(c => c.header));
+    headerRow.height = 22;
+    cols.forEach((c, i) => {
+      const cell = headerRow.getCell(i + 1);
+      cell.style = {
+        font:      { bold: true, size: 10, color: { argb: 'FFFFFFFF' } },
+        fill:      { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF' + VERDE_OSC } },
+        alignment: { vertical: 'middle', horizontal: 'center', wrapText: false },
+        border: {
+          top:    { style: 'thin', color: { argb: 'FF' + VERDE_MED } },
+          bottom: { style: 'thin', color: { argb: 'FF' + VERDE_MED } },
+          left:   { style: 'thin', color: { argb: 'FF334155' } },
+          right:  { style: 'thin', color: { argb: 'FF334155' } },
+        },
+      };
+    });
+
+    // ── Filas de datos ──────────────────────────────────────────────
+    this.datosTablaBase.forEach((r, idx) => {
+      const isEven  = idx % 2 === 0;
+      const tray    = this.getTrayInfo(r.matricula);
+      const cal     = this.getCalRow(r.matricula);
+      const row = sheet.addRow(
+        cols.map(c => {
+          if (c.key === 'nombre')   return this.formatNombre(r.nombre);
+          if (c.key === 'des_ooad') return r.des_ooad || r.desc_ooad || '';
+          // Trayectoria
+          if (c.key === 'tray_anios_trayectoria') return tray?.anios_trayectoria   ?? '';
+          if (c.key === 'tray_antiguedad_imss')   return tray?.antiguedad_imss     ?? '';
+          if (c.key === 'tray_total_experiencia') return tray?.total_anios_experiencia ?? '';
+          // Calificaciones
+          if (c.key === 'cal_soft_skills')  return cal?.soft_skills  ?? '';
+          if (c.key === 'cal_gasto')        return cal?.gasto        ?? '';
+          if (c.key === 'cal_ups')          return cal?.ups          ?? '';
+          if (c.key === 'cal_pnaec')        return cal?.pnaec        ?? '';
+          if (c.key === 'cal_mst')          return cal?.mst          ?? '';
+          if (c.key === 'cal_supervision')  return cal?.supervision  ?? '';
+          if (c.key === 'cal_remediacion')  return cal?.remediacion  ?? '';
+          if (c.key === 'cal_total')        return cal?.total        ?? '';
+          return r[c.key] ?? '';
+        })
+      );
+      row.height = 20;
+
+      cols.forEach((c, i) => {
+        const cell = row.getCell(i + 1);
+
+        // Fondo base por grupo + alternado
+        let bg = isEven ? 'FFFFFFFF' : 'FFF9FAFB';
+        if (c.group === 'escolaridad') bg = isEven ? 'FFF0FDF4' : 'FFE6F9EE';
+        if (c.group === 'sueldo')      bg = isEven ? 'FFEFF6FF' : 'FFE3EEFF';
+
+        const border: Partial<ExcelJS.Borders> = {
+          top:    { style: 'hair', color: { argb: 'FFE5E7EB' } },
+          bottom: { style: 'hair', color: { argb: 'FFE5E7EB' } },
+          left:   { style: 'hair', color: { argb: 'FFE5E7EB' } },
+          right:  { style: 'hair', color: { argb: 'FFE5E7EB' } },
+        };
+
+        // Estilo base
+        cell.style = {
+          fill:      { type: 'pattern', pattern: 'solid', fgColor: { argb: bg } },
+          border,
+          alignment: { vertical: 'middle', wrapText: false },
+          font:      { size: 10, color: { argb: 'FF1F2937' } },
+        };
+
+        // Nombre: bold
+        if (c.key === 'nombre') {
+          cell.font = { bold: true, size: 10, color: { argb: 'FF1F2937' } };
+        }
+        // Matrícula: monospace-ish, gris
+        if (c.key === 'matricula') {
+          cell.font = { size: 10, color: { argb: 'FF6B7280' } };
+          cell.alignment = { vertical: 'middle', horizontal: 'center' };
+        }
+        // OOAD: text azul
+        if (c.key === 'des_ooad') {
+          cell.font = { bold: true, size: 10, color: { argb: 'FF' + AZUL_TEXT } };
+          cell.alignment = { vertical: 'middle', horizontal: 'center' };
+        }
+        // Tipo OOAD: texto amarillo/café
+        if (c.key === 'tipo_ooad') {
+          cell.font = { bold: true, size: 10, color: { argb: 'FF' + AMARILLO_TX } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF' + AMARILLO_BG } };
+          cell.alignment = { vertical: 'middle', horizontal: 'center' };
+        }
+        // Cédulas: gris monospace
+        if (c.key.startsWith('cedula_')) {
+          cell.font = { size: 9, color: { argb: 'FF6B7280' } };
+          cell.alignment = { vertical: 'middle', horizontal: 'center' };
+        }
+        // Escolaridad vacía: dash gris claro
+        if (['des_licenciatura','des_programa_maestria','des_programa_doctorado'].includes(c.key) && !r[c.key]) {
+          cell.font = { size: 10, color: { argb: 'FFD1D5DB' } };
+        }
+        // Doctorado con valor: morado
+        if (c.key === 'des_programa_doctorado' && r[c.key]) {
+          cell.font = { bold: true, size: 10, color: { argb: 'FF' + MORADO_TX } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF' + MORADO_BG } };
+        }
+        // Maestría con valor: azul
+        if (c.key === 'des_programa_maestria' && r[c.key]) {
+          cell.font = { bold: true, size: 10, color: { argb: 'FF' + AZUL_TEXT } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDBEAFE' } };
+        }
+        // Licenciatura con valor: verde
+        if (c.key === 'des_licenciatura' && r[c.key]) {
+          cell.font = { bold: true, size: 10, color: { argb: 'FF' + VERDE_POS } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDCFCE7' } };
+        }
+        // Trayectoria: fondo morado claro, texto centrado
+        if (c.group === 'trayectoria') {
+          const trayBg = isEven ? 'FFFDF4FF' : 'FFF5E9FF';
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: trayBg } };
+          cell.font = { bold: true, size: 10, color: { argb: 'FF7C3AED' } };
+          cell.alignment = { vertical: 'middle', horizontal: 'center' };
+        }
+        // Calificaciones: color según rango
+        if (c.group === 'calificaciones') {
+          const val = parseFloat(cell.value as string) || 0;
+          const calBg = val >= 90 ? 'FFDCFCE7' : val >= 75 ? 'FFD1FAE5' : val >= 60 ? 'FFFEF3C7' : 'FFFEE2E2';
+          const calTx = val >= 90 ? 'FF15803D' : val >= 75 ? 'FF0AA16E' : val >= 60 ? 'FFB45309' : 'FFDC2626';
+          if (cell.value !== '') {
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: calBg } };
+            cell.font = { bold: c.key === 'cal_total', size: 10, color: { argb: calTx } };
+          }
+          cell.alignment = { vertical: 'middle', horizontal: 'center' };
+        }
+        // Moneda: alinear derecha + formato
+        if (c.numFmt) {
+          cell.numFmt = c.numFmt;
+          if (c.group === 'sueldo') cell.alignment = { vertical: 'middle', horizontal: 'right' };
+        }
+        // Diferencia e incremento: verde
+        if ((c.key === 'diferencia' || c.key === 'pct_incremento') && r[c.key]) {
+          cell.font = { bold: true, size: 10, color: { argb: 'FF' + VERDE_POS } };
+        }
+        // Nuevo sueldo: verde oscuro bold
+        if (c.key === 'nuevo_sueldo_bruto_mens' && r[c.key]) {
+          cell.font = { bold: true, size: 10, color: { argb: 'FF' + VERDE_POS } };
+        }
+      });
+    });
+
+    // ── Autofilter en fila de encabezados ───────────────────────────
+    sheet.autoFilter = { from: { row: 3, column: 1 }, to: { row: 3, column: cols.length } };
+
+    // ── Descargar ───────────────────────────────────────────────────
+    const buffer = await workbook.xlsx.writeBuffer();
+    const blob   = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const url    = URL.createObjectURL(blob);
+    const a      = document.createElement('a');
+    a.href       = url;
+    a.download   = `CDIs_Evaluacion360_${new Date().toISOString().slice(0, 10)}.xlsx`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  descargarPDF(): void {
+    window.print();
+  }
+
+  // ── Evaluaciones 360 ───────────────────────────────────────────────
+  datosEvalResumen: any[] = [];
+  evalTipoMap = new Map<string, any[]>();
+  evalCompMap = new Map<string, any[]>();
+  cargandoEval = false;
+  expandedEvalKeys: Record<string, boolean> = {};
+
+  private cargarEvaluaciones(): void {
+    if (this.datosEvalResumen.length || this.cargandoEval) return;
+    this.cargandoEval = true;
+
+    let pendientes = 3;
+    const done = () => { if (--pendientes === 0) this.cargandoEval = false; };
+
+    this.api.getEvaluacionesResumen().subscribe({
+      next: (data) => { this.datosEvalResumen = data; done(); },
+      error: (e) => { console.error('eval/resumen:', e); done(); }
+    });
+
+    this.api.getEvaluacionesPorTipo().subscribe({
+      next: (data) => {
+        this.evalTipoMap = new Map();
+        for (const t of data) {
+          const mat = (t.matricula || '').toString().trim();
+          if (!this.evalTipoMap.has(mat)) this.evalTipoMap.set(mat, []);
+          this.evalTipoMap.get(mat)!.push(t);
+        }
+        done();
+      },
+      error: (e) => { console.error('eval/por-tipo:', e); done(); }
+    });
+
+    this.api.getEvaluacionesPorCompetencia().subscribe({
+      next: (data) => {
+        this.evalCompMap = new Map();
+        for (const c of data) {
+          const mat = (c.matricula || '').toString().trim();
+          if (!this.evalCompMap.has(mat)) this.evalCompMap.set(mat, []);
+          this.evalCompMap.get(mat)!.push(c);
+        }
+        done();
+      },
+      error: (e) => { console.error('eval/por-competencia:', e); done(); }
+    });
+  }
+
+  toggleEvalRow(matricula: string): void {
+    const keys = { ...this.expandedEvalKeys };
+    if (keys[matricula]) {
+      delete keys[matricula];
+    } else {
+      keys[matricula] = true;
+    }
+    this.expandedEvalKeys = keys;
+  }
+
+  getEvalTipos(matricula: string): any[] {
+    return this.evalTipoMap.get((matricula || '').toString().trim()) || [];
+  }
+
+  getEvalComps(matricula: string): any[] {
+    return this.evalCompMap.get((matricula || '').toString().trim()) || [];
+  }
+
+  getScoreClass(val: number): string {
+    if (val == null) return 'cal-badge cal-d';
+    if (val >= 90)   return 'cal-badge cal-a';
+    if (val >= 80)   return 'cal-badge cal-b';
+    if (val >= 70)   return 'cal-badge cal-c';
+    return 'cal-badge cal-d';
+  }
+
+  getCategoria(val: number): string {
+    if (val == null) return 'Área de oportunidad';
+    if (val >= 90)   return 'Sobresaliente';
+    if (val >= 80)   return 'Muy Bueno';
+    if (val >= 70)   return 'Bueno';
+    if (val >= 60)   return 'Regular';
+    return 'Área de oportunidad';
   }
 }

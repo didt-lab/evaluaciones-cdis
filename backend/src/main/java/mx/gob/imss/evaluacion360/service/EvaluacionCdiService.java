@@ -84,10 +84,137 @@ public class EvaluacionCdiService {
                    t.num_movimiento,
                    t.num_dias_desde_anterior,
                    t.num_anios_desde_anterior,
-                   t.antiguedad
-              FROM evaluaciones_cdi.dim_trayectoria t
+                   t.antiguedad,
+                   t.anios_trayectoria,
+                   t.antiguedad_imss,
+                   t.total_anios_experiencia
+              FROM evaluaciones_cdi.mv_dim_trayectoria t
              INNER JOIN analytics.mv_empleados_dimensional med ON med.matricula = t.cve_matricula
              ORDER BY UPPER(t.nom_empleado), t.num_movimiento
+            """;
+        return jdbcTemplate.queryForList(sql);
+    }
+
+
+    public List<Map<String, Object>> getEvaluacionesResumen() {
+        String sql = """
+            WITH score_final AS (
+                SELECT x.matricula_evaluado,
+                       ROUND(SUM(x.score_tipo * x.te_peso)::numeric, 2) AS score_promedio
+                  FROM (
+                      SELECT e.matricula_evaluado,
+                             te.peso                  AS te_peso,
+                             AVG(v.peso)              AS score_tipo
+                        FROM evaluaciones_cdi.evaluaciones e
+                        JOIN evaluaciones_cdi.cat_tipo_evaluador te
+                          ON e.id_tipo_evaluador = te.id_tipo_evaluador
+                        JOIN evaluaciones_cdi.detalle_evaluacion de
+                          ON e.id_evaluacion = de.id_evaluacion
+                        JOIN evaluaciones_cdi.cat_valoracion v
+                          ON de.id_valoracion = v.id_valoracion
+                        JOIN evaluaciones_cdi.cat_periodo cp
+                          ON cp.id_periodo = e.id_periodo
+                       WHERE cp.activo = true
+                       GROUP BY e.matricula_evaluado, te.id_tipo_evaluador, te.peso
+                  ) x
+                 GROUP BY x.matricula_evaluado
+            )
+            SELECT RANK() OVER (ORDER BY sf.score_promedio DESC) AS posicion,
+                   sf.matricula_evaluado                          AS matricula,
+                   UPPER(ce.nombre)                               AS nombre,
+                   ce.ooad_desc                                   AS ooad,
+                   ce.tipo_ooad,
+                   ce.titular_encargado,
+                   sf.score_promedio,
+                   CASE
+                       WHEN sf.score_promedio >= 90 THEN 'Sobresaliente'
+                       WHEN sf.score_promedio >= 80 THEN 'Muy Bueno'
+                       WHEN sf.score_promedio >= 70 THEN 'Bueno'
+                       WHEN sf.score_promedio >= 60 THEN 'Regular'
+                       ELSE 'Área de oportunidad'
+                   END AS categoria,
+                   (SELECT clave_periodo FROM evaluaciones_cdi.cat_periodo
+                     WHERE activo = true ORDER BY id_periodo DESC LIMIT 1) AS periodo
+              FROM score_final sf
+              JOIN evaluaciones_cdi.cat_evaluados ce
+                ON ce.matricula = sf.matricula_evaluado
+             ORDER BY posicion
+            """;
+        return jdbcTemplate.queryForList(sql);
+    }
+
+    public List<Map<String, Object>> getEvaluacionesPorTipo() {
+        String sql = """
+            SELECT e.matricula_evaluado                        AS matricula,
+                   te.descripcion                              AS tipo_evaluador,
+                   te.peso,
+                   ROUND(AVG(v.peso)::numeric, 2)              AS score_tipo,
+                   ROUND((AVG(v.peso) * te.peso)::numeric, 2) AS score_ponderado,
+                   COUNT(DISTINCT e.id_evaluacion)             AS num_evaluaciones
+              FROM evaluaciones_cdi.evaluaciones e
+              JOIN evaluaciones_cdi.cat_tipo_evaluador te
+                ON e.id_tipo_evaluador = te.id_tipo_evaluador
+              JOIN evaluaciones_cdi.detalle_evaluacion de
+                ON e.id_evaluacion = de.id_evaluacion
+              JOIN evaluaciones_cdi.cat_valoracion v
+                ON de.id_valoracion = v.id_valoracion
+              JOIN evaluaciones_cdi.cat_periodo cp
+                ON cp.id_periodo = e.id_periodo
+             WHERE cp.activo = true
+             GROUP BY e.matricula_evaluado, te.id_tipo_evaluador, te.descripcion, te.peso
+             ORDER BY e.matricula_evaluado, te.peso DESC
+            """;
+        return jdbcTemplate.queryForList(sql);
+    }
+
+    public List<Map<String, Object>> getEvaluacionesPorCompetencia() {
+        String sql = """
+            WITH score_competencia_tipo AS (
+                SELECT e.matricula_evaluado,
+                       c.id_competencia,
+                       c.des_competencia,
+                       te.descripcion  AS tipo_evaluador,
+                       te.peso,
+                       AVG(v.peso)     AS score_competencia
+                  FROM evaluaciones_cdi.evaluaciones e
+                  JOIN evaluaciones_cdi.cat_tipo_evaluador te
+                    ON e.id_tipo_evaluador = te.id_tipo_evaluador
+                  JOIN evaluaciones_cdi.detalle_evaluacion de
+                    ON e.id_evaluacion = de.id_evaluacion
+                  JOIN evaluaciones_cdi.cat_pregunta p
+                    ON de.id_pregunta = p.id_pregunta
+                  JOIN evaluaciones_cdi.cat_competencias c
+                    ON p.id_competencia = c.id_competencia
+                  JOIN evaluaciones_cdi.cat_valoracion v
+                    ON de.id_valoracion = v.id_valoracion
+                 GROUP BY e.matricula_evaluado, c.id_competencia, c.des_competencia,
+                          te.descripcion, te.peso
+            )
+            SELECT matricula_evaluado              AS matricula,
+                   des_competencia                 AS competencia,
+                   ROUND(SUM(score_competencia * peso)::numeric, 2) AS score_competencia
+              FROM score_competencia_tipo
+             GROUP BY matricula_evaluado, des_competencia
+             ORDER BY matricula_evaluado, score_competencia DESC
+            """;
+        return jdbcTemplate.queryForList(sql);
+    }
+
+    public List<Map<String, Object>> getCalificaciones() {
+        String sql = """
+            SELECT matricula,
+                   nombre,
+                   ooad,
+                   soft_skills,
+                   gasto,
+                   ups,
+                   pnaec,
+                   mst,
+                   supervision,
+                   remediacion,
+                   total
+              FROM public.calificaciones
+             ORDER BY total DESC NULLS LAST
             """;
         return jdbcTemplate.queryForList(sql);
     }
