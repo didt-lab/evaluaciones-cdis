@@ -2,7 +2,7 @@
 FROM registry.access.redhat.com/ubi8/nodejs-18:latest AS frontend
 WORKDIR /app
 COPY frontend/gui-evaluacion360/package*.json ./
-RUN npm ci --ignore-scripts
+RUN npm install --ignore-scripts
 COPY frontend/gui-evaluacion360/ ./
 RUN npm run build -- --configuration production
 
